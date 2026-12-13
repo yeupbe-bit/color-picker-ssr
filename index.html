@@ -22,6 +22,8 @@
             --modal-backdrop: rgba(0,0,0,0.75);
             --input-bg: #121218;
             --readout-bg: rgba(26, 26, 36, 0.55);
+            --menu-bg: #1a1a24;
+            --menu-item-hover: #2a2a38;
         }
 
         [data-theme="light"] {
@@ -38,6 +40,8 @@
             --modal-backdrop: rgba(0,0,0,0.4);
             --input-bg: #f0f0f5;
             --readout-bg: rgba(255, 255, 255, 0.55);
+            --menu-bg: #ffffff;
+            --menu-item-hover: #f0f0f5;
         }
 
         * {
@@ -51,41 +55,23 @@
             -webkit-touch-callout: none;
         }
 
-        button,
-        input,
-        canvas,
-        .card,
-        .preview-area,
-        .controls,
-        .slider-group,
-        .preset-group,
-        .action-row,
-        .output-row,
-        .header,
-        .site-title,
-        .hsv-readout {
+        button, input, canvas, .card, .preview-area, .controls,
+        .slider-group, .preset-group, .action-row, .output-row,
+        .header, .site-title, .hsv-readout, .menu-dropdown, .menu-item, .ref-option {
             outline: none;
             -webkit-tap-highlight-color: transparent;
         }
 
-        button:focus,
-        input:focus,
-        canvas:focus,
-        button:focus-visible,
-        input:focus-visible {
+        button:focus, input:focus, canvas:focus,
+        button:focus-visible, input:focus-visible {
             outline: none;
             box-shadow: none;
         }
 
-        button::-moz-focus-inner {
-            border: 0;
-            padding: 0;
-        }
+        button::-moz-focus-inner { border: 0; padding: 0; }
 
         input[type=range]::-moz-range-track,
-        input[type=range]::-moz-range-thumb {
-            outline: none;
-        }
+        input[type=range]::-moz-range-thumb { outline: none; }
 
         body {
             background: var(--bg-color); margin: 0; padding: 20px;
@@ -104,11 +90,13 @@
             display: flex; flex-direction: column; gap: 24px;
             transition: background 0.3s, box-shadow 0.3s;
             position: relative;
+            z-index: 10;
         }
 
         .header {
             display: flex; align-items: center; justify-content: space-between;
             margin-bottom: -10px;
+            position: relative;
         }
 
         .site-title {
@@ -129,11 +117,103 @@
             color: var(--text-main); padding: 10px;
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
             transition: color 0.2s, background 0.2s, transform 0.2s;
-            -webkit-tap-highlight-color: transparent;
+            position: relative;
         }
         .icon-btn:hover { background: var(--accent); transform: scale(1.05); }
         .icon-btn:active { transform: scale(0.97); }
         .icon-btn svg { width: 20px; height: 20px; }
+
+        /* Menu Dropdown */
+        .menu-container { position: relative; }
+        .menu-dropdown {
+            position: absolute; top: calc(100% + 8px); right: 0;
+            background: var(--menu-bg);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px var(--shadow);
+            width: 260px;
+            display: none;
+            flex-direction: column;
+            padding: 8px;
+            z-index: 100;
+            transform: translateY(-10px);
+            opacity: 0;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .menu-dropdown.open {
+            display: flex;
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .menu-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            transition: background 0.15s;
+            text-align: left;
+            background: none;
+            border: none;
+            width: 100%;
+        }
+        .menu-item:hover { background: var(--menu-item-hover); }
+        .menu-item svg { width: 16px; height: 16px; color: var(--text-muted); }
+        .menu-label { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        
+        .menu-section-title {
+            padding: 8px 12px; font-size: 0.7rem; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--text-muted); margin-top: 4px;
+            border-top: 1px solid var(--slider-track);
+        }
+
+        /* Reflection Options with Preview */
+        .ref-option {
+            display: flex; align-items: center; gap: 12px;
+            padding: 6px 8px; border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            background: none; border: none; width: 100%;
+        }
+        .ref-option:hover { background: var(--menu-item-hover); }
+        .ref-preview {
+            width: 52px; height: 32px;
+            border-radius: 6px;
+            background: #000;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .ref-preview img {
+            width: 100%; height: 100%; 
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        .ref-label {
+            font-size: 0.85rem; color: var(--text-main);
+            flex: 1; text-align: left;
+        }
+        .ref-radio {
+            appearance: none; -webkit-appearance: none;
+            width: 14px; height: 14px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            margin: 0;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .ref-radio:checked { border-color: var(--ssr-text); }
+        .ref-radio:checked::after {
+            content: '';
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px; height: 6px;
+            background: var(--ssr-text);
+            border-radius: 50%;
+        }
 
         .main-content {
             display: flex; gap: 40px; flex-wrap: wrap;
@@ -147,7 +227,6 @@
             display: flex; align-items: center; justify-content: center;
             position: relative; padding: 20px;
             overflow: hidden; transition: background 0.3s;
-            -webkit-tap-highlight-color: transparent;
         }
 
         #paintCanvas {
@@ -157,7 +236,6 @@
             box-shadow: 0 10px 40px var(--shadow);
             display: block;
             object-fit: contain;
-            -webkit-tap-highlight-color: transparent;
         }
 
         .hsv-readout {
@@ -186,15 +264,10 @@
             background: var(--slider-track); color: var(--text-muted);
             font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
             letter-spacing: 0.4px; transition: background 0.2s, color 0.2s, transform 0.1s;
-            -webkit-tap-highlight-color: transparent;
         }
-        .preset-btn:hover {
-            background: var(--accent); color: var(--bg-color);
-        }
+        .preset-btn:hover { background: var(--accent); color: var(--bg-color); }
         .preset-btn:active { transform: scale(0.97); }
-        .preset-btn.active {
-            background: var(--ssr-text); color: var(--bg-color);
-        }
+        .preset-btn.active { background: var(--ssr-text); color: var(--bg-color); }
 
         .slider-group { display: flex; flex-direction: column; gap: 8px; }
         .slider-group.hidden { display: none; }
@@ -213,7 +286,6 @@
             -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
             background: var(--slider-track); outline: none;
             transition: background 0.3s;
-            -webkit-tap-highlight-color: transparent;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
@@ -240,7 +312,6 @@
             cursor: pointer; border: none; transition: background 0.2s, color 0.2s, transform 0.1s;
             background: var(--slider-track); color: var(--text-main);
             display: flex; align-items: center; justify-content: center;
-            -webkit-tap-highlight-color: transparent;
         }
         .btn:hover { background: var(--accent); color: var(--bg-color); }
         .btn:active { transform: scale(0.98); }
@@ -250,214 +321,97 @@
         .ssr-box {
             flex: 1; background: var(--bg-color); padding: 14px; border-radius: 12px;
             font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ssr-text);
-            white-space: nowrap; overflow-x: auto;
-            display: flex; align-items: center;
+            white-space: nowrap; overflow-x: auto; display: flex; align-items: center;
         }
 
         .btn-copy {
             background: var(--ssr-text); color: var(--bg-color);
-            padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer;
-            border: none; transition: opacity 0.2s, transform 0.1s;
-            -webkit-tap-highlight-color: transparent;
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: none;
+            transition: opacity 0.2s, transform 0.1s;
         }
         .btn-copy:hover { opacity: 0.8; }
         .btn-copy:active { transform: scale(0.97); }
+        .btn-copy svg { width: 20px; height: 20px; }
 
+        .github-link {
+            margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);
+            text-decoration: none; transition: color 0.2s; letter-spacing: 0.2px;
+            display: inline-flex; align-items: center; gap: 4px;
+            position: relative; z-index: 5;
+        }
+        .github-link:hover { color: var(--text-main); }
+        .github-link svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* Modals */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
+            position: fixed; inset: 0;
             background: var(--modal-backdrop);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-            opacity: 0;
-            transition: opacity 0.2s;
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; padding: 20px; opacity: 0; transition: opacity 0.2s;
         }
-        .modal-backdrop.open {
-            display: flex;
-            opacity: 1;
-        }
-
+        .modal-backdrop.open { display: flex; opacity: 1; }
         .modal {
-            background: var(--modal-bg);
-            border-radius: 20px;
-            padding: 28px;
-            width: 100%;
-            max-width: 520px;
-            max-height: 90vh;
-            overflow-y: auto;
+            background: var(--modal-bg); border-radius: 20px; padding: 28px;
+            width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
             box-shadow: 0 20px 60px var(--shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            transform: translateY(10px);
-            transition: transform 0.2s;
+            display: flex; flex-direction: column; gap: 18px;
+            transform: translateY(10px); transition: transform 0.2s;
         }
-        .modal-backdrop.open .modal {
-            transform: translateY(0);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .modal-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
+        .modal-backdrop.open .modal { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .modal-title { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
         .modal-close {
-            background: var(--slider-track);
-            border: none;
-            cursor: pointer;
-            color: var(--text-muted);
-            width: 34px; height: 34px;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.2s, color 0.2s;
-            flex-shrink: 0;
+            background: var(--slider-track); border: none; cursor: pointer;
+            color: var(--text-muted); width: 34px; height: 34px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, color 0.2s; flex-shrink: 0;
         }
         .modal-close:hover { background: var(--accent); color: var(--bg-color); }
         .modal-close svg { width: 18px; height: 18px; }
-
-        .modal-desc {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
+        .modal-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
         .code-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: var(--bg-color);
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--text-muted);
+            display: flex; flex-direction: column; gap: 8px;
+            background: var(--bg-color); padding: 14px 16px; border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);
         }
-        .code-list div {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .code-list span:first-child {
-            color: var(--text-main);
-            font-weight: 600;
-            flex-shrink: 0;
-        }
-        .code-list span:last-child {
-            color: var(--ssr-text);
-            text-align: right;
-            word-break: break-all;
-        }
-
+        .code-list div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .code-list span:first-child { color: var(--text-main); font-weight: 600; flex-shrink: 0; }
+        .code-list span:last-child { color: var(--ssr-text); text-align: right; word-break: break-all; }
         .modal-input {
-            width: 100%;
-            background: var(--input-bg);
-            border: 2px solid transparent;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: var(--text-main);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            outline: none;
-            transition: border-color 0.2s;
-            -webkit-user-select: text;
-            user-select: text;
+            width: 100%; background: var(--input-bg); border: 2px solid transparent;
+            border-radius: 12px; padding: 14px 16px; color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            outline: none; transition: border-color 0.2s;
+            -webkit-user-select: text; user-select: text;
         }
-        .modal-input:focus {
-            border-color: var(--accent);
-        }
-        .modal-input.invalid {
-            border-color: #ff4444;
-        }
-        .modal-input::placeholder {
-            color: var(--text-muted);
-            opacity: 0.6;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 4px;
-        }
-
+        .modal-input:focus { border-color: var(--accent); }
+        .modal-input.invalid { border-color: #ff4444; }
+        .modal-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
         .modal-btn {
-            flex: 1;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.88rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            flex: 1; padding: 12px 16px; border-radius: 12px; border: none;
+            cursor: pointer; font-weight: 600; font-size: 0.88rem;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
             transition: background 0.2s, color 0.2s, transform 0.1s, opacity 0.2s;
-            -webkit-tap-highlight-color: transparent;
         }
         .modal-btn:active { transform: scale(0.98); }
         .modal-btn svg { width: 16px; height: 16px; }
-
-        .modal-btn.secondary {
-            background: var(--slider-track);
-            color: var(--text-main);
-        }
-        .modal-btn.secondary:hover {
-            background: var(--accent);
-            color: var(--bg-color);
-        }
-
-        .modal-btn.primary {
-            background: var(--ssr-text);
-            color: var(--bg-color);
-        }
+        .modal-btn.secondary { background: var(--slider-track); color: var(--text-main); }
+        .modal-btn.secondary:hover { background: var(--accent); color: var(--bg-color); }
+        .modal-btn.primary { background: var(--ssr-text); color: var(--bg-color); }
         .modal-btn.primary:hover { opacity: 0.85; }
-        .modal-btn.primary:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .modal-error {
-            font-size: 0.8rem;
-            color: #ff6666;
-            min-height: 1.1em;
-            margin-top: -8px;
-        }
-
-        .github-link {
-            margin-top: 16px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-            letter-spacing: 0.2px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .github-link:hover {
-            color: var(--text-main);
-        }
-        .github-link svg {
-            width: 12px;
-            height: 12px;
-            flex-shrink: 0;
-        }
+        .modal-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .modal-error { font-size: 0.8rem; color: #ff6666; min-height: 1.1em; margin-top: -8px; }
 
         @media (max-width: 768px) {
             .main-content { flex-direction: column; align-items: center; }
             .preview-area { width: 100%; min-height: 320px; padding: 10px; }
             .controls { width: 100%; max-width: 100%; }
             .modal { padding: 22px; }
+            .menu-dropdown { right: -10px; }
         }
     </style>
 </head>
@@ -469,15 +423,76 @@
         <div class="header-actions">
             <button class="icon-btn" id="pasteToggle" aria-label="Paste Color Code" title="Paste a color code">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
             </button>
-            <button class="icon-btn" id="themeToggle" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
-                <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
+            
+            <div class="menu-container">
+                <button class="icon-btn" id="menuToggle" aria-label="Menu" title="Menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                
+                <div class="menu-dropdown" id="menuDropdown">
+                    <div class="menu-item" id="menuThemeToggle">
+                        <span class="menu-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            Theme
+                        </span>
+                        <span id="themeStatus" style="font-size: 0.75rem; color: var(--text-muted);">Dark</span>
+                    </div>
+                    
+                    <div class="menu-section-title">
+                        Reflection
+                    </div>
+                    
+                    <button class="ref-option" data-ref="garage">
+                        <div class="ref-preview">
+                            <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
+                        </div>
+                        <span class="ref-label">Garage</span>
+                        <input type="radio" name="reflection" value="garage" class="ref-radio" checked>
+                    </button>
+                    
+                    <button class="ref-option" data-ref="alley">
+                        <div class="ref-preview">
+                            <img src="alley.jpg" alt="Alley" onerror="this.style.display='none'">
+                        </div>
+                        <span class="ref-label">Alley</span>
+                        <input type="radio" name="reflection" value="alley" class="ref-radio">
+                    </button>
+                    
+                    <button class="ref-option" data-ref="1989">
+                        <div class="ref-preview">
+                            <img src="1989.jpg" alt="1989" onerror="this.style.display='none'">
+                        </div>
+                        <span class="ref-label">1989</span>
+                        <input type="radio" name="reflection" value="1989" class="ref-radio">
+                    </button>
+                    
+                    <button class="ref-option" data-ref="driveway">
+                        <div class="ref-preview">
+                            <img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'">
+                        </div>
+                        <span class="ref-label">Driveway</span>
+                        <input type="radio" name="reflection" value="driveway" class="ref-radio">
+                    </button>
+                    
+                    <button class="ref-option" data-ref="underground">
+                        <div class="ref-preview">
+                            <img src="underground.jpg" alt="Underground" onerror="this.style.display='none'">
+                        </div>
+                        <span class="ref-label">Underground</span>
+                        <input type="radio" name="reflection" value="underground" class="ref-radio">
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -533,7 +548,12 @@
 
             <div class="output-row">
                 <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=1.000 B=1.000</div>
-                <button type="button" class="btn-copy" id="copyBtn">Copy</button>
+                <button type="button" class="btn-copy" id="copyBtn" aria-label="Copy code" title="Copy code">
+                    <svg id="copyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
@@ -558,11 +578,9 @@
                 </svg>
             </button>
         </div>
-
         <div class="modal-desc">
             Paste any of the supported color formats below. The color and material sliders will update automatically.
         </div>
-
         <div class="code-list">
             <div><span>HEX</span><span>#ff0000 · ff0000 · #f00</span></div>
             <div><span>RGB / RGBA</span><span>rgb(255, 0, 0) · rgba(255,0,0,0.5)</span></div>
@@ -571,16 +589,13 @@
             <div><span>SSR-Paint</span><span>SSR-Paint H=0.000 S=1.000 B=1.000</span></div>
             <div><span>SSR + Materials</span><span>… M=0.40 Sm=0.70 P=0.75 Cs=0.30</span></div>
         </div>
-
         <input type="text" class="modal-input" id="pasteInput" placeholder="Paste your color code here…" spellcheck="false" autocomplete="off">
-
         <div class="modal-error" id="pasteError"></div>
-
         <div class="modal-actions">
             <button class="modal-btn secondary" id="modalPasteBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
                 Paste
             </button>
@@ -602,9 +617,11 @@
     const offCtx = offCanvas.getContext('2d');
 
     let currentMode = 'solid';
+    let currentReflection = 'garage';
+    let currentRefImage = new Image();
+    let refLoaded = false;
 
     const presetButtons = document.querySelectorAll('.preset-btn');
-
     const hueSlider = document.getElementById('hueSlider');
     const satSlider = document.getElementById('satSlider');
     const briSlider = document.getElementById('briSlider');
@@ -629,10 +646,8 @@
     const hsvReadout = document.getElementById('hsvReadout');
     const ssrOutput = document.getElementById('ssrOutput');
     const copyBtn = document.getElementById('copyBtn');
+    const copyIcon = document.getElementById('copyIcon');
     const resetBtn = document.getElementById('resetBtn');
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-
     const pasteToggle = document.getElementById('pasteToggle');
     const pasteModal = document.getElementById('pasteModal');
     const modalClose = document.getElementById('modalClose');
@@ -640,6 +655,177 @@
     const pasteError = document.getElementById('pasteError');
     const modalPasteBtn = document.getElementById('modalPasteBtn');
     const modalApplyBtn = document.getElementById('modalApplyBtn');
+
+    const menuToggle = document.getElementById('menuToggle');
+    const menuDropdown = document.getElementById('menuDropdown');
+    const menuThemeToggle = document.getElementById('menuThemeToggle');
+    const themeStatus = document.getElementById('themeStatus');
+    const refOptions = document.querySelectorAll('.ref-option');
+
+    document.addEventListener('click', (e) => {
+        if (!menuDropdown.contains(e.target) && !menuToggle.contains(e.target)) {
+            menuDropdown.classList.remove('open');
+        }
+    });
+
+    menuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.toggle('open');
+    });
+
+    // --- CACHING SETUP ---
+const fisheyeCache = document.createElement('canvas');
+fisheyeCache.width = W;
+fisheyeCache.height = H;
+const fisheyeCtx = fisheyeCache.getContext('2d');
+let fisheyeReady = false;
+
+function loadReflectionImage(type) {
+    currentReflection = type;
+    refLoaded = false;
+    fisheyeReady = false;
+    
+    currentRefImage.onload = () => {
+        refLoaded = true;
+        generateFisheyeCache(); // Generate distortion once
+        draw();
+    };
+    currentRefImage.onerror = () => {
+        refLoaded = false;
+        draw();
+    };
+    
+    currentRefImage.src = type + '.jpg';
+}
+
+function generateFisheyeCache() {
+    if (!refLoaded || currentRefImage.naturalWidth === 0) return;
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = W;
+    tempCanvas.height = H;
+    const tctx = tempCanvas.getContext('2d');
+
+    const scale = Math.max(
+        (radius * 2) / currentRefImage.naturalWidth,
+        (radius * 2) / currentRefImage.naturalHeight
+    ) * 1.5; 
+
+    const drawW = currentRefImage.naturalWidth * scale;
+    const drawH = currentRefImage.naturalHeight * scale;
+    const drawX = cx - drawW / 2;
+    const drawY = cy - drawH / 2;
+
+    // Draw base image
+    tctx.drawImage(currentRefImage, drawX, drawY, drawW, drawH);
+    
+    // Apply Fisheye
+    const imgData = tctx.getImageData(cx - radius, cy - radius, radius * 2, radius * 2);
+    const data = imgData.data;
+    const outData = tctx.createImageData(radius * 2, radius * 2);
+    const out = outData.data;
+
+    // Pre-calculate loop invariants
+    const maxR2 = 1.0;
+    const pi075 = Math.PI * 0.75;
+    const diam = radius * 2;
+
+    for (let y = 0; y < diam; y++) {
+        for (let x = 0; x < diam; x++) {
+            const nx = (x - radius) / radius;
+            const ny = (y - radius) / radius;
+            const r2 = nx * nx + ny * ny;
+
+            if (r2 <= maxR2) {
+                const theta = Math.asin(Math.sqrt(r2));
+                const phi = Math.atan2(ny, nx);
+                
+                const u = 0.5 + (theta * Math.cos(phi)) / pi075;
+                const v = 0.5 + (theta * Math.sin(phi)) / pi075;
+
+                const srcX = Math.floor(u * diam);
+                const srcY = Math.floor(v * diam);
+
+                if (srcX >= 0 && srcX < diam && srcY >= 0 && srcY < diam) {
+                    const srcIdx = (srcY * diam + srcX) * 4;
+                    const outIdx = (y * diam + x) * 4;
+                    
+                    out[outIdx] = data[srcIdx];
+                    out[outIdx + 1] = data[srcIdx + 1];
+                    out[outIdx + 2] = data[srcIdx + 2];
+                    out[outIdx + 3] = data[srcIdx + 3];
+                }
+            }
+        }
+    }
+    
+    // Save to the permanent cache canvas
+    fisheyeCtx.clearRect(0, 0, W, H);
+    fisheyeCtx.putImageData(outData, cx - radius, cy - radius);
+    fisheyeReady = true;
+}
+
+function drawEnvironmentReflection(smooth, metal) {
+    const reflectionStrength = smooth * (0.5 + metal * 0.5);
+    if (reflectionStrength < 0.01) return;
+
+    const reflCanvas = document.createElement('canvas');
+    reflCanvas.width = W;
+    reflCanvas.height = H;
+    const rctx = reflCanvas.getContext('2d');
+
+    rctx.save();
+    rctx.beginPath();
+    rctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    rctx.clip();
+
+    if (fisheyeReady) {
+        // FAST: Just draw the pre-calculated cache
+        rctx.drawImage(fisheyeCache, 0, 0);
+    } else {
+        const envGrad = rctx.createLinearGradient(0, cy - radius, 0, cy + radius);
+        envGrad.addColorStop(0, '#121218');
+        envGrad.addColorStop(0.5, '#2a2a38');
+        envGrad.addColorStop(1, '#000000');
+        rctx.fillStyle = envGrad;
+        rctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    }
+    rctx.restore();
+
+    // Apply Fresnel rim mask
+    rctx.globalCompositeOperation = 'destination-in';
+    const rimMask = rctx.createRadialGradient(
+        cx, cy, radius * (0.55 - smooth * 0.35),
+        cx, cy, radius
+    );
+    const rimMaxAlpha = 0.35 + smooth * 0.65;
+    rimMask.addColorStop(0.0, `rgba(0,0,0,0)`);
+    rimMask.addColorStop(0.55, `rgba(0,0,0,${rimMaxAlpha * 0.25})`);
+    rimMask.addColorStop(0.85, `rgba(0,0,0,${rimMaxAlpha * 0.75})`);
+    rimMask.addColorStop(1.0, `rgba(0,0,0,${rimMaxAlpha})`);
+    rctx.fillStyle = rimMask;
+    rctx.fillRect(0, 0, W, H);
+    rctx.globalCompositeOperation = 'source-over';
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = reflectionStrength;
+    ctx.drawImage(reflCanvas, 0, 0);
+    ctx.restore();
+}
+
+    refOptions.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const val = btn.dataset.ref;
+            const radio = btn.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+            loadReflectionImage(val);
+            menuDropdown.classList.remove('open');
+        });
+    });
+
+    loadReflectionImage('garage');
 
     function hsvToRgb(h, s, v) {
         h = ((h % 1) + 1) % 1;
@@ -678,7 +864,7 @@
         }
         return [h, s, v];
     }
-
+    
     function hslToRgb(h, s, l) {
         h = ((h % 1) + 1) % 1;
         let r, g, b;
@@ -798,7 +984,6 @@
     function updateVisibility() {
         const isPearlescent = currentMode === 'pearlescent';
         const isCustom = currentMode === 'custom';
-
         metalGroup.classList.toggle('hidden', !isCustom);
         smoothGroup.classList.toggle('hidden', !isCustom);
         pearlGroup.classList.toggle('hidden', !isCustom);
@@ -819,7 +1004,6 @@
     function drawCarbonWeave() {
         const tow = 5;
         const tileSize = tow * 4;
-
         const tileCanvas = document.createElement('canvas');
         tileCanvas.width = tileSize;
         tileCanvas.height = tileSize;
@@ -850,10 +1034,8 @@
                 }
             }
         }
-
         const pattern = ctx.createPattern(tileCanvas, 'repeat');
         if (!pattern) return;
-
         ctx.save();
         ctx.fillStyle = pattern;
         ctx.fillRect(0, 0, W, H);
@@ -907,7 +1089,7 @@
         ctx.fillStyle = '#000';
         ctx.fill();
         ctx.clip();
-
+        
         const lx = cx - radius * 0.4;
         const ly = cy - radius * 0.4;
 
@@ -955,6 +1137,14 @@
             ctx.fillStyle = baseSpecGrad;
             ctx.fillRect(0, 0, W, H);
         }
+        ctx.restore();
+
+        // --- Environment reflection pass ---
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+        drawEnvironmentReflection(smooth, metal);
         ctx.restore();
 
         const hlBase = hsvToRgb(h, s * 0.45, 1.0);
@@ -1143,11 +1333,18 @@
         draw();
     });
 
+    let copyTimeout;
+    const copySvg = `<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>`;
+    const checkSvg = `<polyline points="20 6 9 17 4 12"></polyline>`;
+
     copyBtn.addEventListener('click', () => {
         const text = ssrOutput.textContent;
         const done = () => {
-            copyBtn.textContent = 'Copied';
-            setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+            copyIcon.innerHTML = checkSvg;
+            clearTimeout(copyTimeout);
+            copyTimeout = setTimeout(() => {
+                copyIcon.innerHTML = copySvg;
+            }, 1500);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(done).catch(() => fb(text, done));
@@ -1170,11 +1367,11 @@
     const sunIcon = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
     const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
 
-    themeToggle.addEventListener('click', () => {
+    menuThemeToggle.addEventListener('click', () => {
         const html = document.documentElement;
         const isDark = html.getAttribute('data-theme') === 'dark';
         html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-        themeIcon.innerHTML = isDark ? sunIcon : moonIcon;
+        themeStatus.textContent = isDark ? 'Light' : 'Dark';
         draw();
     });
 
