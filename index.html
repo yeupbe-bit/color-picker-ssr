@@ -488,7 +488,7 @@
         border-radius: 10px;
         box-shadow: 0 14px 34px var(--shadow);
         padding: 8px;
-        display: flex; flex-direction: column; gap: 8px;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
         max-height: min(470px, 62vh);
         overflow-y: auto;
         visibility: hidden; pointer-events: none; opacity: 0;
@@ -511,7 +511,7 @@
         border-radius: 8px; overflow: hidden; cursor: pointer; text-align: left;
         transition: box-shadow 0.25s ease, filter 0.2s ease, transform 0.15s ease;
     }
-    .paint-option .paint-art { aspect-ratio: 5 / 2; }
+    .paint-option .paint-art { aspect-ratio: 2 / 1; }
     .paint-option:active { transform: scale(0.985); }
     @media (hover: hover) {
         .paint-option:hover { filter: brightness(1.15); }
@@ -520,10 +520,10 @@
         box-shadow: 0 0 0 2px var(--preset-active-bg), 0 0 14px var(--btn-glow);
     }
     .paint-badge {
-        position: absolute; top: 8px; right: 8px; z-index: 5;
-        padding: 2px 9px; border-radius: 5px;
+        position: absolute; top: 6px; right: 6px; z-index: 5;
+        padding: 1px 7px; border-radius: 5px;
         background: var(--preset-active-bg, #12c98a); color: #fff;
-        font-size: 0.68rem; font-weight: 800; font-style: italic;
+        font-size: 0.6rem; font-weight: 800; font-style: italic;
         letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.35;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
         opacity: 0; transform: scale(0.4); transform-origin: center;
@@ -932,7 +932,7 @@
                         <div class="ref-title-bottom">Garage</div>
                         <p class="ref-desc">The classic garage, the place where you begin and tinker. Coolness linger as the dawn goes on with you working on your machine.
 
-This is where your story starts</p>
+This is where your story starts.</p>
                         <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15"></polyline>
