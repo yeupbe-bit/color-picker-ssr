@@ -684,14 +684,18 @@ function loadReflectionImage(type) {
     currentReflection = type;
     refLoaded = false;
     fisheyeReady = false;
+    fisheyeCtx.clearRect(0, 0, W, H);
     
     currentRefImage.onload = () => {
         refLoaded = true;
-        generateFisheyeCache(); // Generate distortion once
+        fisheyeCtx.clearRect(0, 0, W, H);
+        generateFisheyeCache();
         draw();
     };
     currentRefImage.onerror = () => {
         refLoaded = false;
+        fisheyeReady = false;
+        fisheyeCtx.clearRect(0, 0, W, H);
         draw();
     };
     
@@ -701,34 +705,31 @@ function loadReflectionImage(type) {
 function generateFisheyeCache() {
     if (!refLoaded || currentRefImage.naturalWidth === 0) return;
 
+    fisheyeCtx.clearRect(0, 0, W, H);
+    fisheyeReady = false;
+
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = W;
     tempCanvas.height = H;
     const tctx = tempCanvas.getContext('2d');
 
-    const scale = Math.max(
-        (radius * 2) / currentRefImage.naturalWidth,
-        (radius * 2) / currentRefImage.naturalHeight
-    ) * 1.5; 
+    const diam = radius * 2;
 
-    const drawW = currentRefImage.naturalWidth * scale;
-    const drawH = currentRefImage.naturalHeight * scale;
-    const drawX = cx - drawW / 2;
-    const drawY = cy - drawH / 2;
-
-    // Draw base image
-    tctx.drawImage(currentRefImage, drawX, drawY, drawW, drawH);
+    tctx.drawImage(
+        currentRefImage, 
+        cx - radius, 
+        cy - radius, 
+        diam, 
+        diam
+    );
     
-    // Apply Fisheye
-    const imgData = tctx.getImageData(cx - radius, cy - radius, radius * 2, radius * 2);
+    const imgData = tctx.getImageData(cx - radius, cy - radius, diam, diam);
     const data = imgData.data;
-    const outData = tctx.createImageData(radius * 2, radius * 2);
+    const outData = tctx.createImageData(diam, diam);
     const out = outData.data;
 
-    // Pre-calculate loop invariants
     const maxR2 = 1.0;
     const pi075 = Math.PI * 0.75;
-    const diam = radius * 2;
 
     for (let y = 0; y < diam; y++) {
         for (let x = 0; x < diam; x++) {
@@ -743,24 +744,23 @@ function generateFisheyeCache() {
                 const u = 0.5 + (theta * Math.cos(phi)) / pi075;
                 const v = 0.5 + (theta * Math.sin(phi)) / pi075;
 
-                const srcX = Math.floor(u * diam);
-                const srcY = Math.floor(v * diam);
+                let srcX = Math.floor(u * diam);
+                let srcY = Math.floor(v * diam);
 
-                if (srcX >= 0 && srcX < diam && srcY >= 0 && srcY < diam) {
-                    const srcIdx = (srcY * diam + srcX) * 4;
-                    const outIdx = (y * diam + x) * 4;
-                    
-                    out[outIdx] = data[srcIdx];
-                    out[outIdx + 1] = data[srcIdx + 1];
-                    out[outIdx + 2] = data[srcIdx + 2];
-                    out[outIdx + 3] = data[srcIdx + 3];
-                }
+                srcX = Math.max(0, Math.min(diam - 1, srcX));
+                srcY = Math.max(0, Math.min(diam - 1, srcY));
+
+                const srcIdx = (srcY * diam + srcX) * 4;
+                const outIdx = (y * diam + x) * 4;
+                
+                out[outIdx] = data[srcIdx];
+                out[outIdx + 1] = data[srcIdx + 1];
+                out[outIdx + 2] = data[srcIdx + 2];
+                out[outIdx + 3] = 255;
             }
         }
     }
     
-    // Save to the permanent cache canvas
-    fisheyeCtx.clearRect(0, 0, W, H);
     fisheyeCtx.putImageData(outData, cx - radius, cy - radius);
     fisheyeReady = true;
 }
