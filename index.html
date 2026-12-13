@@ -196,34 +196,46 @@
         color: var(--accent);
     }
 
-    .ref-modal { max-width: 440px; }
+    .ref-modal { max-width: 460px; }
     .ref-list { display: flex; flex-direction: column; gap: 14px; }
 
     .ref-option {
         position: relative;
-        display: block;
+        display: flex;
+        flex-direction: column;
         width: 100%; padding: 0; margin: 0;
-        border: none; background: none;
+        border: none;
+        background: var(--slider-track);
         border-radius: 10px;
         cursor: pointer;
+        overflow: hidden;
+        text-align: left;
+        transition: box-shadow 0.25s ease, background 0.25s ease;
     }
+
     .ref-preview {
         display: block;
         width: 100%;
         aspect-ratio: 1070 / 186;
-        border-radius: 10px;
         background: #000;
         overflow: hidden;
         position: relative;
+        transition: aspect-ratio 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .ref-option.expanded .ref-preview {
+        aspect-ratio: 21 / 9;
+    }
+
     .ref-preview img {
         width: 100%; height: 100%;
         object-fit: cover;
         display: block;
-        transition: filter 0.15s;
+        transition: filter 0.2s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     @media (hover: hover) {
-        .ref-option:hover .ref-preview img { filter: brightness(1.15); }
+        .ref-option:not(.expanded):hover .ref-preview img { filter: brightness(1.15); }
     }
 
     .ref-preview::after {
@@ -233,22 +245,73 @@
             linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%),
             linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, transparent 65%);
         pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.35s ease;
     }
 
-    .ref-label {
-        position: absolute; left: 12px; bottom: 7px; z-index: 1;
+    .ref-option.expanded .ref-preview::after {
+        opacity: 0;
+    }
+
+    .ref-nothing-graphic {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #090e13;
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 10px,
+            #0e1720 10px,
+            #0e1720 20px
+        );
+        background-size: 28.28px 28.28px;
+        animation: nothingScroll 1.6s linear infinite;
+        position: relative;
+    }
+
+    @keyframes nothingScroll {
+        0% { background-position: 0 0; }
+        100% { background-position: 28.28px 0; }
+    }
+
+    .ref-nothing-graphic svg {
+        width: 34px;
+        height: 34px;
+        color: var(--text-muted);
+        opacity: 0.45;
+        transition: transform 0.35s ease, opacity 0.35s ease, color 0.35s ease;
+    }
+
+    .ref-option.expanded .ref-nothing-graphic svg {
+        transform: scale(1.25);
+        opacity: 0.75;
+        color: var(--accent);
+    }
+
+    .ref-label-overlay {
+        position: absolute; left: 12px; bottom: 8px; z-index: 2;
         font-size: 0.95rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: 2px; line-height: 1;
         color: #fff;
         white-space: nowrap; pointer-events: none;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        transition: opacity 0.25s ease, transform 0.25s ease;
     }
+
+    .ref-option.expanded .ref-label-overlay {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
     .ref-badge {
         opacity: 0;
         transform: translateY(-6px) scale(0.6);
         transform-origin: top right;
         transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-        position: absolute; top: 6px; right: 7px;
+        position: absolute; top: 8px; right: 8px; z-index: 3;
         padding: 2px 9px;
         border-radius: 5px;
         background: var(--preset-active-bg, #12c98a);
@@ -256,9 +319,76 @@
         font-size: 0.68rem; font-weight: 800; font-style: italic;
         letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.35;
         pointer-events: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .ref-option.active .ref-badge { opacity: 1; transform: none; animation: badgePing 0.7s ease-out; }
+
+    .ref-details {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        background: #0e171e;
+    }
+
+    .ref-option.expanded .ref-details {
+        grid-template-rows: 1fr;
+    }
+
+    .ref-details-inner {
+        overflow: hidden;
+        padding: 0 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        opacity: 0;
+        transition: padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .ref-option.expanded .ref-details-inner {
+        padding: 12px 14px 10px 14px;
+        opacity: 1;
+    }
+
+    .ref-title-bottom {
+        font-size: 1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--accent);
+        line-height: 1.2;
+    }
+
+    .ref-desc {
+        margin: 0;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+        font-weight: 400;
+        white-space: pre-line;
+    }
+
+    .ref-collapse-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 4px;
+        margin-top: 2px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        color: var(--text-muted);
+        transition: color 0.2s ease;
+    }
+
+    @media (hover: hover) {
+        .ref-collapse-bar:hover {
+            color: var(--accent);
+        }
+    }
+
+    .ref-collapse-bar svg {
+        width: 20px;
+        height: 20px;
+    }
 
     .main-content {
         display: flex; gap: 30px; flex-wrap: wrap;
@@ -276,11 +406,11 @@
 
     #paintCanvas {
         max-width: 100%; max-height: 100%;
-        width: 300px; height: 300px;
+        width: 300px; height: auto;
+        aspect-ratio: 1 / 1;
         border-radius: 50%;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
         display: block;
-        object-fit: contain;
     }
 
     .hsv-readout {
@@ -409,7 +539,6 @@
     #copyIcon.swap { animation: iconSwap 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
     #copyIcon polyline { stroke-dasharray: 26; stroke-dashoffset: 26; animation: drawCheck 0.35s 0.1s ease forwards; }
     .ssr-box.flash { animation: boxFlash 0.7s ease; }
-    #paintCanvas.pulse { animation: canvasPulse 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
 
     @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -417,7 +546,6 @@
     @keyframes iconSwap { 0% { opacity: 0; transform: scale(0.3) rotate(-90deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
     @keyframes drawCheck { to { stroke-dashoffset: 0; } }
     @keyframes boxFlash { 0% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 16px var(--btn-glow); } 100% { box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; } }
-    @keyframes canvasPulse { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
 
     @media (prefers-reduced-motion: reduce) {
@@ -442,13 +570,11 @@
         display: flex; align-items: center; justify-content: center;
         visibility: hidden; pointer-events: none;
         z-index: 1000; padding: 28px 20px; opacity: 0;
-        -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
-        transition: opacity 0.25s ease, backdrop-filter 0.25s ease, -webkit-backdrop-filter 0.25s ease, visibility 0s linear 0.3s;
+        transition: opacity 0.25s ease, visibility 0s linear 0.3s;
         overflow-y: auto;
     }
     .modal-backdrop.open {
         visibility: visible; pointer-events: auto; opacity: 1;
-        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
         transition-delay: 0s;
     }
     
@@ -652,30 +778,134 @@
             </button>
         </div>
         <div class="ref-list">
-            <button type="button" class="ref-option active" data-ref="garage" aria-label="Garage">
-                <span class="ref-preview"><img src="garage.jpg" alt="Garage" onerror="this.style.display='none'"><span class="ref-label">Garage</span></span>
+            <div class="ref-option" role="button" tabindex="0" data-ref="garage" aria-label="Garage">
+                <div class="ref-preview">
+                    <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
+                    <span class="ref-label-overlay">Garage</span>
+                </div>
                 <span class="ref-badge">Active</span>
-            </button>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Garage</div>
+                        <p class="ref-desc">The classic garage, the place where you begin and tinker. Coolness linger as the dawn goes on with you working on your machine.
 
-            <button type="button" class="ref-option" data-ref="1989" aria-label="1989">
-                <span class="ref-preview"><img src="1989.jpg" alt="1989" onerror="this.style.display='none'"><span class="ref-label">1989</span></span>
-                <span class="ref-badge">Active</span>
-            </button>
+This is where your story starts</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <button type="button" class="ref-option" data-ref="alley" aria-label="Alley">
-                <span class="ref-preview"><img src="alley.jpg" alt="Alley" onerror="this.style.display='none'"><span class="ref-label">Alley</span></span>
+            <div class="ref-option" role="button" tabindex="0" data-ref="1989" aria-label="1989">
+                <div class="ref-preview">
+                    <img src="1989.jpg" alt="1989" onerror="this.style.display='none'">
+                    <span class="ref-label-overlay">1989</span>
+                </div>
                 <span class="ref-badge">Active</span>
-            </button>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">1989</div>
+                        <p class="ref-desc">The place where it all began, even before you were tinkering. Nostalgia hits the old place as there were almost nothing to make out of.
 
-            <button type="button" class="ref-option" data-ref="driveway" aria-label="Driveway">
-                <span class="ref-preview"><img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'"><span class="ref-label">Driveway</span></span>
-                <span class="ref-badge">Active</span>
-            </button>
+The place is dusty and grimy, but is perfect for a new start.</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <button type="button" class="ref-option" data-ref="underground" aria-label="Underground">
-                <span class="ref-preview"><img src="underground.jpg" alt="Underground" onerror="this.style.display='none'"><span class="ref-label">Underground</span></span>
+            <div class="ref-option" role="button" tabindex="0" data-ref="alley" aria-label="Alley">
+                <div class="ref-preview">
+                    <img src="alley.jpg" alt="Alley" onerror="this.style.display='none'">
+                    <span class="ref-label-overlay">Alley</span>
+                </div>
                 <span class="ref-badge">Active</span>
-            </button>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Alley</div>
+                        <p class="ref-desc">Between the residential and industrial part of the Twin Palms District, the Alleyway homes your shelter for you and your machine.
+
+Between the bustling traffic-heavy roads and suffocating buildings, you find comfort within its enclosure.</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ref-option" role="button" tabindex="0" data-ref="driveway" aria-label="Driveway">
+                <div class="ref-preview">
+                    <img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'">
+                    <span class="ref-label-overlay">Driveway</span>
+                </div>
+                <span class="ref-badge">Active</span>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Driveway</div>
+                        <p class="ref-desc">Your new home near the Static Nation Autopark. The area is filled with middle-income families with their cheap sedans, pickup trucks and hatchbacks.
+
+Though the vicinity may not be that bad as it is near the famous racetrack.</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ref-option" role="button" tabindex="0" data-ref="underground" aria-label="Underground">
+                <div class="ref-preview">
+                    <img src="underground.jpg" alt="Underground" onerror="this.style.display='none'">
+                    <span class="ref-label-overlay">Underground</span>
+                </div>
+                <span class="ref-badge">Active</span>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Underground</div>
+                        <p class="ref-desc">Murky, dirty, grimy and large, the Underground may be one of Static Nation's weirdest, yet largest place featured. Adapting the design of many well-developed countries, the Underground also features advanced architecture for sewage maintenance.
+
+Despite the fact that it's a dirty place, racers somehow gets inside the site.</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ref-option active" role="button" tabindex="0" data-ref="nothing" aria-label="Nothing">
+                <div class="ref-preview">
+                    <div class="ref-nothing-graphic">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="5.64" y1="5.64" x2="18.36" y2="18.36"></line>
+                        </svg>
+                    </div>
+                    <span class="ref-label-overlay">Nothing</span>
+                </div>
+                <span class="ref-badge">Active</span>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Nothing</div>
+                        <p class="ref-desc">No reflection</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -693,7 +923,7 @@
     const offCtx = offCanvas.getContext('2d');
 
     let currentMode = 'solid';
-    let currentReflection = 'garage';
+    let currentReflection = 'nothing';
     let currentRefImage = new Image();
     let refLoaded = false;
 
@@ -757,154 +987,193 @@
         if (e.target === refModal) closeRef();
     });
 
-const fisheyeCache = document.createElement('canvas');
-fisheyeCache.width = W;
-fisheyeCache.height = H;
-const fisheyeCtx = fisheyeCache.getContext('2d');
-let fisheyeReady = false;
+    const fisheyeCache = document.createElement('canvas');
+    fisheyeCache.width = W;
+    fisheyeCache.height = H;
+    const fisheyeCtx = fisheyeCache.getContext('2d');
+    let fisheyeReady = false;
 
-function loadReflectionImage(type) {
-    currentReflection = type;
-    refLoaded = false;
-    fisheyeReady = false;
-    fisheyeCtx.clearRect(0, 0, W, H);
-    
-    currentRefImage.onload = () => {
-        refLoaded = true;
-        fisheyeCtx.clearRect(0, 0, W, H);
-        generateFisheyeCache();
-        draw();
-    };
-    currentRefImage.onerror = () => {
+    function loadReflectionImage(type) {
+        currentReflection = type;
         refLoaded = false;
         fisheyeReady = false;
         fisheyeCtx.clearRect(0, 0, W, H);
-        draw();
-    };
-    
-    currentRefImage.src = type + '.jpg';
-}
 
-function generateFisheyeCache() {
-    if (!refLoaded || currentRefImage.naturalWidth === 0) return;
+        if (type === 'nothing') {
+            draw();
+            return;
+        }
+        
+        currentRefImage.onload = () => {
+            refLoaded = true;
+            fisheyeCtx.clearRect(0, 0, W, H);
+            generateFisheyeCache();
+            draw();
+        };
+        currentRefImage.onerror = () => {
+            refLoaded = false;
+            fisheyeReady = false;
+            fisheyeCtx.clearRect(0, 0, W, H);
+            draw();
+        };
+        
+        currentRefImage.src = type + '.jpg';
+    }
 
-    fisheyeCtx.clearRect(0, 0, W, H);
-    fisheyeReady = false;
+    function generateFisheyeCache() {
+        if (!refLoaded || currentRefImage.naturalWidth === 0) return;
 
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = W;
-    tempCanvas.height = H;
-    const tctx = tempCanvas.getContext('2d');
+        fisheyeCtx.clearRect(0, 0, W, H);
+        fisheyeReady = false;
 
-    const diam = radius * 2;
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = W;
+        tempCanvas.height = H;
+        const tctx = tempCanvas.getContext('2d');
 
-    tctx.drawImage(
-        currentRefImage, 
-        cx - radius, 
-        cy - radius, 
-        diam, 
-        diam
-    );
-    
-    const imgData = tctx.getImageData(cx - radius, cy - radius, diam, diam);
-    const data = imgData.data;
-    const outData = tctx.createImageData(diam, diam);
-    const out = outData.data;
+        const diam = radius * 2;
 
-    const maxR2 = 1.0;
-    const pi075 = Math.PI * 0.75;
+        tctx.drawImage(
+            currentRefImage, 
+            cx - radius, 
+            cy - radius, 
+            diam, 
+            diam
+        );
+        
+        const imgData = tctx.getImageData(cx - radius, cy - radius, diam, diam);
+        const data = imgData.data;
+        const outData = tctx.createImageData(diam, diam);
+        const out = outData.data;
 
-    for (let y = 0; y < diam; y++) {
-        for (let x = 0; x < diam; x++) {
-            const nx = (x - radius) / radius;
-            const ny = (y - radius) / radius;
-            const r2 = nx * nx + ny * ny;
+        const maxR2 = 1.0;
+        const pi075 = Math.PI * 0.75;
 
-            if (r2 <= maxR2) {
-                const theta = Math.asin(Math.sqrt(r2));
-                const phi = Math.atan2(ny, nx);
-                
-                const u = 0.5 + (theta * Math.cos(phi)) / pi075;
-                const v = 0.5 + (theta * Math.sin(phi)) / pi075;
+        for (let y = 0; y < diam; y++) {
+            for (let x = 0; x < diam; x++) {
+                const nx = (x - radius) / radius;
+                const ny = (y - radius) / radius;
+                const r2 = nx * nx + ny * ny;
 
-                let srcX = Math.floor(u * diam);
-                let srcY = Math.floor(v * diam);
+                if (r2 <= maxR2) {
+                    const theta = Math.asin(Math.sqrt(r2));
+                    const phi = Math.atan2(ny, nx);
+                    
+                    const u = 0.5 + (theta * Math.cos(phi)) / pi075;
+                    const v = 0.5 + (theta * Math.sin(phi)) / pi075;
 
-                srcX = Math.max(0, Math.min(diam - 1, srcX));
-                srcY = Math.max(0, Math.min(diam - 1, srcY));
+                    let srcX = Math.floor(u * diam);
+                    let srcY = Math.floor(v * diam);
 
-                const srcIdx = (srcY * diam + srcX) * 4;
-                const outIdx = (y * diam + x) * 4;
-                
-                out[outIdx] = data[srcIdx];
-                out[outIdx + 1] = data[srcIdx + 1];
-                out[outIdx + 2] = data[srcIdx + 2];
-                out[outIdx + 3] = 255;
+                    srcX = Math.max(0, Math.min(diam - 1, srcX));
+                    srcY = Math.max(0, Math.min(diam - 1, srcY));
+
+                    const srcIdx = (srcY * diam + srcX) * 4;
+                    const outIdx = (y * diam + x) * 4;
+                    
+                    out[outIdx] = data[srcIdx];
+                    out[outIdx + 1] = data[srcIdx + 1];
+                    out[outIdx + 2] = data[srcIdx + 2];
+                    out[outIdx + 3] = 255;
+                }
             }
         }
+        
+        fisheyeCtx.putImageData(outData, cx - radius, cy - radius);
+        fisheyeReady = true;
     }
-    
-    fisheyeCtx.putImageData(outData, cx - radius, cy - radius);
-    fisheyeReady = true;
-}
 
-function drawEnvironmentReflection(smooth, metal) {
-    const reflectionStrength = smooth * (0.5 + metal * 0.5);
-    if (reflectionStrength < 0.01) return;
+    function drawEnvironmentReflection(smooth, metal) {
+        if (currentReflection === 'nothing') return;
 
-    const reflCanvas = document.createElement('canvas');
-    reflCanvas.width = W;
-    reflCanvas.height = H;
-    const rctx = reflCanvas.getContext('2d');
+        const reflectionStrength = smooth * (0.5 + metal * 0.5);
+        if (reflectionStrength < 0.01) return;
 
-    rctx.save();
-    rctx.beginPath();
-    rctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    rctx.clip();
+        const reflCanvas = document.createElement('canvas');
+        reflCanvas.width = W;
+        reflCanvas.height = H;
+        const rctx = reflCanvas.getContext('2d');
 
-    if (fisheyeReady) {
-        rctx.drawImage(fisheyeCache, 0, 0);
-    } else {
-        const envGrad = rctx.createLinearGradient(0, cy - radius, 0, cy + radius);
-        envGrad.addColorStop(0, '#121218');
-        envGrad.addColorStop(0.5, '#2a2a38');
-        envGrad.addColorStop(1, '#000000');
-        rctx.fillStyle = envGrad;
-        rctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        rctx.save();
+        rctx.beginPath();
+        rctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        rctx.clip();
+
+        if (fisheyeReady) {
+            rctx.drawImage(fisheyeCache, 0, 0);
+        } else {
+            const envGrad = rctx.createLinearGradient(0, cy - radius, 0, cy + radius);
+            envGrad.addColorStop(0, '#121218');
+            envGrad.addColorStop(0.5, '#2a2a38');
+            envGrad.addColorStop(1, '#000000');
+            rctx.fillStyle = envGrad;
+            rctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        }
+        rctx.restore();
+
+        rctx.globalCompositeOperation = 'destination-in';
+        const rimMask = rctx.createRadialGradient(
+            cx, cy, radius * (0.55 - smooth * 0.35),
+            cx, cy, radius
+        );
+        const rimMaxAlpha = 0.35 + smooth * 0.65;
+        rimMask.addColorStop(0.0, `rgba(0,0,0,0)`);
+        rimMask.addColorStop(0.55, `rgba(0,0,0,${rimMaxAlpha * 0.25})`);
+        rimMask.addColorStop(0.85, `rgba(0,0,0,${rimMaxAlpha * 0.75})`);
+        rimMask.addColorStop(1.0, `rgba(0,0,0,${rimMaxAlpha})`);
+        rctx.fillStyle = rimMask;
+        rctx.fillRect(0, 0, W, H);
+        rctx.globalCompositeOperation = 'source-over';
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = reflectionStrength;
+        ctx.drawImage(reflCanvas, 0, 0);
+        ctx.restore();
     }
-    rctx.restore();
 
-    rctx.globalCompositeOperation = 'destination-in';
-    const rimMask = rctx.createRadialGradient(
-        cx, cy, radius * (0.55 - smooth * 0.35),
-        cx, cy, radius
-    );
-    const rimMaxAlpha = 0.35 + smooth * 0.65;
-    rimMask.addColorStop(0.0, `rgba(0,0,0,0)`);
-    rimMask.addColorStop(0.55, `rgba(0,0,0,${rimMaxAlpha * 0.25})`);
-    rimMask.addColorStop(0.85, `rgba(0,0,0,${rimMaxAlpha * 0.75})`);
-    rimMask.addColorStop(1.0, `rgba(0,0,0,${rimMaxAlpha})`);
-    rctx.fillStyle = rimMask;
-    rctx.fillRect(0, 0, W, H);
-    rctx.globalCompositeOperation = 'source-over';
+    refOptions.forEach(card => {
+        const collapseBar = card.querySelector('.ref-collapse-bar');
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = reflectionStrength;
-    ctx.drawImage(reflCanvas, 0, 0);
-    ctx.restore();
-}
+        if (collapseBar) {
+            collapseBar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                card.classList.remove('expanded');
+            });
+        }
 
-    refOptions.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const val = btn.dataset.ref;
-            refOptions.forEach(o => o.classList.toggle('active', o === btn));
-            loadReflectionImage(val);
+        const activateCard = () => {
+            const val = card.dataset.ref;
+            const wasActive = card.classList.contains('active');
+
+            refOptions.forEach(o => {
+                o.classList.toggle('active', o === card);
+                if (o !== card) {
+                    o.classList.remove('expanded');
+                }
+            });
+
+            card.classList.add('expanded');
+
+            if (!wasActive || currentReflection !== val) {
+                loadReflectionImage(val);
+            }
+        };
+
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.ref-collapse-bar')) return;
+            activateCard();
+        });
+
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activateCard();
+            }
         });
     });
 
-    loadReflectionImage('garage');
+    loadReflectionImage('nothing');
 
     function hsvToRgb(h, s, v) {
         h = ((h % 1) + 1) % 1;
@@ -1397,7 +1666,6 @@ function drawEnvironmentReflection(smooth, metal) {
             presetButtons.forEach(b => b.classList.toggle('active', b === btn));
             updateVisibility();
             draw();
-            retrigger(canvas, 'pulse');
         });
     });
 
@@ -1425,13 +1693,6 @@ function drawEnvironmentReflection(smooth, metal) {
         copyIcon.classList.remove('swap');
         void copyIcon.offsetWidth;
         copyIcon.classList.add('swap');
-    }
-
-    function retrigger(el, cls) {
-        el.classList.remove(cls);
-        void el.offsetWidth;
-        el.classList.add(cls);
-        el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
     }
 
     copyBtn.addEventListener('click', () => {
