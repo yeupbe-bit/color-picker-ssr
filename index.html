@@ -52,7 +52,15 @@
         }
 
         .header {
-            display: flex; justify-content: flex-end; margin-bottom: -10px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: -10px;
+        }
+
+        .site-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
         }
 
         .theme-toggle {
@@ -183,6 +191,7 @@
 
 <div class="card">
     <div class="header">
+        <span class="site-title">SSR Paint Studio</span>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -452,7 +461,7 @@
             cx + radius * 0.2, cy + radius * 0.2, radius * 1.2
         );
 
-        const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
+                const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
         const dark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.1 + metal * 0.3)))));
         const bright = vividColor.map(c => Math.min(255, Math.round(c + (255 - c) * (0.1 + metal * 0.4))));
         const mid = vividColor.map((c, idx) => Math.round(c + (bright[idx] - c) * 0.45));
