@@ -353,31 +353,32 @@
     }
 
     function drawCarbonWeave(h, s, b) {
-        const weaveCanvas = document.createElement('canvas');
-        weaveCanvas.width = 24;
-        weaveCanvas.height = 24;
-        const wctx = weaveCanvas.getContext('2d');
+        const tileSize = 48;
+        const half = tileSize / 2;
+        const checkerCanvas = document.createElement('canvas');
+        checkerCanvas.width = tileSize;
+        checkerCanvas.height = tileSize;
+        const cctx = checkerCanvas.getContext('2d');
 
-        const [r, g, bl] = hsvToRgb(h, s * 0.45, Math.min(b * 0.45, 0.55));
-        wctx.fillStyle = `rgb(${Math.round(r * 0.4)}, ${Math.round(g * 0.4)}, ${Math.round(bl * 0.4)})`;
-        wctx.fillRect(0, 0, 24, 24);
+        // Diagonal warning-stripe style checker squares
+        cctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        cctx.fillRect(0, 0, half, half);
+        cctx.fillRect(half, half, half, half);
 
-        wctx.fillStyle = `rgba(${r}, ${g}, ${bl}, 0.45)`;
-        wctx.fillRect(0, 0, 12, 12);
-        wctx.fillRect(12, 12, 12, 12);
+        cctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        cctx.fillRect(half, 0, half, half);
+        cctx.fillRect(0, half, half, half);
 
-        wctx.fillStyle = `rgba(255, 255, 255, 0.08)`;
-        wctx.fillRect(0, 0, 12, 3);
-        wctx.fillRect(12, 12, 12, 3);
+        const pattern = ctx.createPattern(checkerCanvas, 'repeat');
+        if (!pattern) return;
 
-        const pattern = ctx.createPattern(weaveCanvas, 'repeat');
-        if (pattern) {
-            ctx.save();
-            ctx.globalAlpha = 0.75;
-            ctx.fillStyle = pattern;
-            ctx.fillRect(0, 0, W, H);
-            ctx.restore();
-        }
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillStyle = pattern;
+        const span = radius * 3;
+        ctx.fillRect(-span, -span, span * 2, span * 2);
+        ctx.restore();
     }
 
     function draw() {
@@ -421,6 +422,7 @@
             Math.min(effectiveBri * 1.05, 1.0)
         );
 
+        // --- DRAW MAIN SPHERE ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -457,6 +459,7 @@
         if (pearl > 0.01) {
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
             const pa = pearl * 0.65;
+            pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa * 0.6})`);
             pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa * 0.6})`);
             pearlGrad.addColorStop(1.0, `rgba(${pearlColor.join(',')},${pa})`);
             ctx.fillStyle = pearlGrad;
@@ -520,6 +523,7 @@
         ctx.drawImage(offCanvas, 0, 0);
         ctx.restore();
 
+        // --- EDGE SHADOW ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
