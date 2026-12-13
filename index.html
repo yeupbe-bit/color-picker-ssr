@@ -82,6 +82,7 @@
         position: relative;
         z-index: 10;
         box-shadow: 0 20px 40px var(--shadow);
+        animation: cardIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
     }
 
     .glow-line {
@@ -129,6 +130,7 @@
     }
 
     .header-actions {
+        position: relative;
         display: flex;
         gap: 12px;
         align-items: center;
@@ -141,42 +143,62 @@
         transition: all 0.2s;
         position: relative;
     }
-    .icon-btn:hover { color: var(--text-main); background: var(--menu-item-hover); }
+    @media (hover: hover) {
+        .icon-btn:hover { color: var(--text-main); background: var(--menu-item-hover); }
+    }
     .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.open { color: var(--text-main); background: var(--menu-item-hover); }
     .icon-btn svg { width: 22px; height: 22px; }
 
-    .menu-container { position: relative; }
     .menu-dropdown {
         position: absolute; top: calc(100% + 8px); right: 0;
         background: var(--menu-bg);
         border-radius: 4px;
         box-shadow: 0 10px 30px var(--shadow);
-        width: 300px; max-width: calc(100vw - 40px);
-        display: none;
+        width: 320px; max-width: calc(100vw - 40px);
+        display: flex;
+        visibility: hidden; pointer-events: none;
+        transform-origin: top right;
         flex-direction: column;
-        padding: 8px;
+        gap: 12px;
+        padding: 16px;
         z-index: 100;
-        transform: translateY(-10px);
+        transform: translateY(-10px) scale(0.95);
         opacity: 0;
-        transition: transform 0.2s, opacity 0.2s;
-        border: 1px solid var(--menu-item-hover);
+        transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.2s ease, visibility 0s linear 0.28s;
+        border: none;
     }
     .menu-dropdown.open {
-        display: flex;
-        transform: translateY(0);
+        visibility: visible; pointer-events: auto;
+        transform: translateY(0) scale(1);
         opacity: 1;
+        transition-delay: 0s;
     }
+    .menu-dropdown > * { opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease; }
+    .menu-dropdown.open > * { opacity: 1; transform: none; }
+    .menu-dropdown.open > *:nth-child(2) { transition-delay: 0.05s; }
+    .menu-dropdown.open > *:nth-child(3) { transition-delay: 0.1s; }
+    .menu-dropdown.open > *:nth-child(4) { transition-delay: 0.15s; }
     
+
+    .menu-title {
+        padding: 0;
+        font-size: 0.8rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 1.5px;
+        color: var(--accent);
+    }
+
+    .ref-modal { max-width: 440px; }
+    .ref-list { display: flex; flex-direction: column; gap: 14px; }
 
     .ref-option {
         position: relative;
         display: block;
-        width: 100%; padding: 0; margin: 7px 0;
+        width: 100%; padding: 0; margin: 0;
         border: none; background: none;
         border-radius: 10px;
         cursor: pointer;
     }
-    .ref-option:first-of-type { margin-top: 9px; }
     .ref-preview {
         display: block;
         width: 100%;
@@ -192,12 +214,16 @@
         display: block;
         transition: filter 0.15s;
     }
-    .ref-option:hover .ref-preview img { filter: brightness(1.15); }
+    @media (hover: hover) {
+        .ref-option:hover .ref-preview img { filter: brightness(1.15); }
+    }
 
     .ref-preview::after {
         content: '';
-        position: absolute; left: 0; right: 0; bottom: 0; height: 75%;
-        background: linear-gradient(to top, rgba(6, 12, 16, 0.85) 0%, rgba(6, 12, 16, 0.4) 55%, transparent 100%);
+        position: absolute; inset: 0;
+        background:
+            linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%),
+            linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, transparent 65%);
         pointer-events: none;
     }
 
@@ -210,7 +236,10 @@
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
     .ref-badge {
-        display: none;
+        opacity: 0;
+        transform: translateY(-6px) scale(0.6);
+        transform-origin: top right;
+        transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
         position: absolute; top: 6px; right: 7px;
         padding: 2px 9px;
         border-radius: 5px;
@@ -221,7 +250,7 @@
         pointer-events: none;
     }
 
-    .ref-option.active .ref-badge { display: block; }
+    .ref-option.active .ref-badge { opacity: 1; transform: none; animation: badgePing 0.7s ease-out; }
 
     .main-content {
         display: flex; gap: 30px; flex-wrap: wrap;
@@ -231,7 +260,7 @@
     .preview-area {
         flex: 1 1 300px; min-width: 0;
         min-height: 400px; max-width: 100%;
-        background: var(--bg-color); border-radius: 4px;
+        background: #1b2b38; border-radius: 4px;
         display: flex; align-items: center; justify-content: center;
         position: relative; padding: 20px;
         overflow: hidden; transition: background 0.3s;
@@ -241,14 +270,14 @@
         max-width: 100%; max-height: 100%;
         width: 300px; height: 300px;
         border-radius: 50%;
-        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
         display: block;
         object-fit: contain;
     }
 
     .hsv-readout {
         position: absolute; top: 16px; left: 16px;
-        background: var(--readout-bg);
+        background: rgba(22, 34, 45, 0.85);
         padding: 6px 12px; border-radius: 4px;
         font-family: 'JetBrains Mono', monospace;
         color: var(--text-muted);
@@ -272,8 +301,10 @@
         font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
         letter-spacing: 1px; transition: all 0.2s;
     }
-    .preset-btn:hover {
-        background: var(--preset-bg-hover);
+    @media (hover: hover) {
+        .preset-btn:hover {
+            background: var(--preset-bg-hover);
+        }
     }
     .preset-btn:active { transform: scale(0.97); }
 
@@ -283,7 +314,7 @@
         box-shadow: 0 0 15px var(--btn-glow);
     }
 
-    .slider-group { display: flex; flex-direction: column; gap: 8px; }
+    .slider-group { display: flex; flex-direction: column; gap: 8px; animation: fadeUp 0.35s ease backwards; }
     .slider-group.hidden { display: none; }
 
     .slider-group label {
@@ -308,7 +339,9 @@
         cursor: pointer; transition: transform 0.1s;
         border: 2px solid var(--panel-bg);
     }
-    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    @media (hover: hover) {
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    }
     input[type=range]::-webkit-slider-thumb:active { transform: scale(1.3); }
     input[type=range]::-moz-range-thumb {
         width: 18px; height: 18px; border-radius: 50%;
@@ -329,10 +362,12 @@
         display: flex; align-items: center; justify-content: center;
         text-transform: uppercase; letter-spacing: 1px;
     }
-    .btn:hover { 
-        background: var(--btn-active-bg); 
-        color: #000; 
-        box-shadow: 0 0 15px var(--btn-glow); 
+    @media (hover: hover) {
+        .btn:hover { 
+            background: var(--btn-active-bg); 
+            color: #000; 
+            box-shadow: 0 0 15px var(--btn-glow); 
+        }
     }
     .btn:active { transform: scale(0.98); }
 
@@ -355,12 +390,31 @@
         transition: all 0.2s;
         box-shadow: 0 0 12px var(--btn-glow);
     }
-    .btn-copy:hover { 
-        filter: brightness(1.1);
-        box-shadow: 0 0 20px var(--btn-glow);
+    @media (hover: hover) {
+        .btn-copy:hover { 
+            filter: brightness(1.1);
+            box-shadow: 0 0 20px var(--btn-glow);
+        }
     }
     .btn-copy:active { transform: scale(0.95); }
     .btn-copy svg { width: 20px; height: 20px; }
+    #copyIcon.swap { animation: iconSwap 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+    #copyIcon polyline { stroke-dasharray: 26; stroke-dashoffset: 26; animation: drawCheck 0.35s 0.1s ease forwards; }
+    .ssr-box.flash { animation: boxFlash 0.7s ease; }
+    #paintCanvas.pulse { animation: canvasPulse 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @keyframes badgePing { 0% { box-shadow: 0 0 0 0 rgba(18, 201, 138, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(18, 201, 138, 0); } }
+    @keyframes iconSwap { 0% { opacity: 0; transform: scale(0.3) rotate(-90deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+    @keyframes boxFlash { 0% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 16px var(--btn-glow); } 100% { box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; } }
+    @keyframes canvasPulse { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    }
 
     .github-link {
         margin-top: 22px; font-size: 0.75rem; color: var(--text-muted);
@@ -369,17 +423,26 @@
         position: relative; z-index: 5;
         text-transform: uppercase; font-weight: 700;
     }
-    .github-link:hover { color: var(--accent); }
+    @media (hover: hover) {
+        .github-link:hover { color: var(--accent); }
+    }
     .github-link svg { width: 14px; height: 14px; flex-shrink: 0; }
 
     .modal-backdrop {
         position: fixed; inset: 0;
         background: var(--modal-backdrop);
-        display: none; align-items: center; justify-content: center;
-        z-index: 1000; padding: 28px 20px; opacity: 0; transition: opacity 0.2s;
+        display: flex; align-items: center; justify-content: center;
+        visibility: hidden; pointer-events: none;
+        z-index: 1000; padding: 28px 20px; opacity: 0;
+        -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
+        transition: opacity 0.25s ease, backdrop-filter 0.25s ease, -webkit-backdrop-filter 0.25s ease, visibility 0s linear 0.3s;
         overflow-y: auto;
     }
-    .modal-backdrop.open { display: flex; opacity: 1; }
+    .modal-backdrop.open {
+        visibility: visible; pointer-events: auto; opacity: 1;
+        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+        transition-delay: 0s;
+    }
     
     .modal {
         background: var(--modal-bg); 
@@ -387,11 +450,11 @@
         padding: 30px;
         width: 100%; max-width: 520px; margin: auto;
         display: flex; flex-direction: column; gap: 20px;
-        transform: translateY(10px); transition: transform 0.2s;
+        transform: translateY(24px) scale(0.95); transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
         position: relative;
         box-shadow: 0 20px 60px var(--shadow);
     }
-    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
 
     .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; }
     .modal-title { font-size: 1.2rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; }
@@ -401,26 +464,23 @@
         border-radius: 4px; display: flex; align-items: center; justify-content: center;
         transition: all 0.2s; flex-shrink: 0;
     }
-    .modal-close:hover { background: var(--btn-active-bg); color: #000; }
-    .modal-close svg { width: 18px; height: 18px; }
-    .modal-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
-    .code-list {
-        display: flex; flex-direction: column; gap: 8px;
-        background: var(--bg-color); padding: 14px 16px; border-radius: 4px;
-        font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);
+    @media (hover: hover) {
+        .modal-close:hover { background: var(--btn-active-bg); color: #fff; }
     }
-    .code-list div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .code-list span:first-child { color: var(--text-main); font-weight: 700; flex-shrink: 0; }
-    .code-list span:last-child { color: var(--accent); text-align: right; word-break: break-all; }
+    .modal-close svg { width: 18px; height: 18px; transition: transform 0.25s ease; }
+    @media (hover: hover) {
+        .modal-close:hover svg { transform: rotate(90deg); }
+    }
+    .modal-close:active { transform: scale(0.92); }
     .modal-input {
-        width: 100%; background: var(--input-bg); border: 1px solid transparent;
+        width: 100%; background: var(--input-bg); border: none;
         border-radius: 4px; padding: 14px 16px; color: var(--text-main);
         font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
-        outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none; transition: background 0.2s, box-shadow 0.2s;
         -webkit-user-select: text; user-select: text;
     }
-    .modal-input:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--btn-glow); }
-    .modal-input.invalid { border-color: #ff4444; box-shadow: 0 0 10px rgba(255, 68, 68, 0.2); }
+    .modal-input:focus { background: #0f1a23; box-shadow: none; }
+    .modal-input.invalid { background: rgba(255, 68, 68, 0.12); animation: shake 0.4s ease; }
     .modal-input::placeholder { color: var(--text-muted); opacity: 0.6; }
     .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
     .modal-btn {
@@ -432,22 +492,27 @@
     .modal-btn:active { transform: scale(0.98); }
     .modal-btn svg { width: 18px; height: 18px; }
     .modal-btn.secondary { background: var(--slider-track); color: var(--text-main); }
-    .modal-btn.secondary:hover { background: var(--menu-item-hover); }
+    @media (hover: hover) {
+        .modal-btn.secondary:hover { background: var(--menu-item-hover); }
+    }
     .modal-btn.primary { 
         background: var(--btn-active-bg); 
         color: #000; 
         box-shadow: 0 0 12px var(--btn-glow);
     }
-    .modal-btn.primary:hover { filter: brightness(1.1); box-shadow: 0 0 20px var(--btn-glow); }
+    @media (hover: hover) {
+        .modal-btn.primary:hover { filter: brightness(1.1); box-shadow: 0 0 20px var(--btn-glow); }
+    }
     .modal-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; filter: none; }
     .modal-error { font-size: 0.8rem; color: #ff6666; min-height: 1.1em; margin-top: -8px; font-weight: 700; }
+    .paste-dropdown .modal-actions { margin-top: 0; }
+    .paste-dropdown .modal-btn { padding: 12px 14px; }
 
     @media (max-width: 768px) {
         .main-content { flex-direction: column; align-items: center; }
         .preview-area { width: 100%; min-height: 320px; padding: 10px; }
         .controls { width: 100%; max-width: 100%; }
         .modal { padding: 22px; }
-        .menu-dropdown { right: -10px; }
     }
 </style>
 </head>
@@ -466,43 +531,31 @@
                     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
             </button>
-            
-            <div class="menu-container">
-                <button class="icon-btn" id="menuToggle" aria-label="Change reflection" title="Change reflection">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                        <circle cx="9" cy="10" r="1.6"></circle>
-                        <path d="M21 16l-5-5-8 9"></path>
-                    </svg>
-                </button>
-                
-                <div class="menu-dropdown" id="menuDropdown">
-                    <button type="button" class="ref-option active" data-ref="garage" aria-label="Garage">
-                        <span class="ref-preview"><img src="garage.jpg" alt="Garage" onerror="this.style.display='none'"><span class="ref-label">Garage</span></span>
-                        <span class="ref-badge">Active</span>
-                    </button>
 
-                    <button type="button" class="ref-option" data-ref="1989" aria-label="1989">
-                        <span class="ref-preview"><img src="1989.jpg" alt="1989" onerror="this.style.display='none'"><span class="ref-label">1989</span></span>
-                        <span class="ref-badge">Active</span>
+            <div class="menu-dropdown paste-dropdown" id="pasteDropdown">
+                <div class="menu-title">Paste Color Code</div>
+                <input type="text" class="modal-input" id="pasteInput" placeholder="Paste your color code here…" spellcheck="false" autocomplete="off">
+                <div class="modal-error" id="pasteError"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" id="modalPasteBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                        </svg>
+                        Paste
                     </button>
-
-                    <button type="button" class="ref-option" data-ref="alley" aria-label="Alley">
-                        <span class="ref-preview"><img src="alley.jpg" alt="Alley" onerror="this.style.display='none'"><span class="ref-label">Alley</span></span>
-                        <span class="ref-badge">Active</span>
-                    </button>
-
-                    <button type="button" class="ref-option" data-ref="driveway" aria-label="Driveway">
-                        <span class="ref-preview"><img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'"><span class="ref-label">Driveway</span></span>
-                        <span class="ref-badge">Active</span>
-                    </button>
-
-                    <button type="button" class="ref-option" data-ref="underground" aria-label="Underground">
-                        <span class="ref-preview"><img src="underground.jpg" alt="Underground" onerror="this.style.display='none'"><span class="ref-label">Underground</span></span>
-                        <span class="ref-badge">Active</span>
-                    </button>
+                    <button class="modal-btn primary" id="modalApplyBtn" disabled>Apply</button>
                 </div>
             </div>
+
+            
+            <button class="icon-btn" id="menuToggle" aria-label="Reflection options" title="Reflection options">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <circle cx="9" cy="10" r="1.6"></circle>
+                    <path d="M21 16l-5-5-8 9"></path>
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -577,41 +630,44 @@
     Back to GitHub
 </a>
 
-<div class="modal-backdrop" id="pasteModal">
-    <div class="modal">
+<div class="modal-backdrop" id="refModal">
+    <div class="modal ref-modal">
         <div class="glow-line top"></div>
         <div class="glow-line bottom"></div>
         <div class="modal-header">
-            <span class="modal-title">Paste Color Code</span>
-            <button class="modal-close" id="modalClose" aria-label="Close">
+            <span class="modal-title">Reflection Options</span>
+            <button class="modal-close" id="refClose" aria-label="Close">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
             </button>
         </div>
-        <div class="modal-desc">
-            Paste any of the supported color formats below. The color and material sliders will update automatically.
-        </div>
-        <div class="code-list">
-            <div><span>HEX</span><span>#ff0000 · ff0000 · #f00</span></div>
-            <div><span>RGB / RGBA</span><span>rgb(255, 0, 0) · rgba(255,0,0,0.5)</span></div>
-            <div><span>HSL / HSLA</span><span>hsl(0, 100%, 50%)</span></div>
-            <div><span>HSV / HSB</span><span>hsv(0, 100%, 100%)</span></div>
-            <div><span>SSR-Paint</span><span>SSR-Paint H=0.000 S=1.000 B=1.000</span></div>
-            <div><span>SSR + Materials</span><span>… M=0.40 Sm=0.70 P=0.75 Cs=0.30</span></div>
-        </div>
-        <input type="text" class="modal-input" id="pasteInput" placeholder="Paste your color code here…" spellcheck="false" autocomplete="off">
-        <div class="modal-error" id="pasteError"></div>
-        <div class="modal-actions">
-            <button class="modal-btn secondary" id="modalPasteBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                </svg>
-                Paste
+        <div class="ref-list">
+            <button type="button" class="ref-option active" data-ref="garage" aria-label="Garage">
+                <span class="ref-preview"><img src="garage.jpg" alt="Garage" onerror="this.style.display='none'"><span class="ref-label">Garage</span></span>
+                <span class="ref-badge">Active</span>
             </button>
-            <button class="modal-btn primary" id="modalApplyBtn" disabled>Apply</button>
+
+            <button type="button" class="ref-option" data-ref="1989" aria-label="1989">
+                <span class="ref-preview"><img src="1989.jpg" alt="1989" onerror="this.style.display='none'"><span class="ref-label">1989</span></span>
+                <span class="ref-badge">Active</span>
+            </button>
+
+            <button type="button" class="ref-option" data-ref="alley" aria-label="Alley">
+                <span class="ref-preview"><img src="alley.jpg" alt="Alley" onerror="this.style.display='none'"><span class="ref-label">Alley</span></span>
+                <span class="ref-badge">Active</span>
+            </button>
+
+            <button type="button" class="ref-option" data-ref="driveway" aria-label="Driveway">
+                <span class="ref-preview"><img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'"><span class="ref-label">Driveway</span></span>
+                <span class="ref-badge">Active</span>
+            </button>
+
+            <button type="button" class="ref-option" data-ref="underground" aria-label="Underground">
+                <span class="ref-preview"><img src="underground.jpg" alt="Underground" onerror="this.style.display='none'"><span class="ref-label">Underground</span></span>
+                <span class="ref-badge">Active</span>
+            </button>
         </div>
     </div>
 </div>
@@ -661,26 +717,36 @@
     const copyIcon = document.getElementById('copyIcon');
     const resetBtn = document.getElementById('resetBtn');
     const pasteToggle = document.getElementById('pasteToggle');
-    const pasteModal = document.getElementById('pasteModal');
-    const modalClose = document.getElementById('modalClose');
+    const pasteDropdown = document.getElementById('pasteDropdown');
+    const refModal = document.getElementById('refModal');
+    const refClose = document.getElementById('refClose');
     const pasteInput = document.getElementById('pasteInput');
     const pasteError = document.getElementById('pasteError');
     const modalPasteBtn = document.getElementById('modalPasteBtn');
     const modalApplyBtn = document.getElementById('modalApplyBtn');
 
     const menuToggle = document.getElementById('menuToggle');
-    const menuDropdown = document.getElementById('menuDropdown');
     const refOptions = document.querySelectorAll('.ref-option');
 
     document.addEventListener('click', (e) => {
-        if (!menuDropdown.contains(e.target) && !menuToggle.contains(e.target)) {
-            menuDropdown.classList.remove('open');
+        if (!pasteDropdown.contains(e.target) && !pasteToggle.contains(e.target)) {
+            closePaste();
         }
     });
 
-    menuToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        menuDropdown.classList.toggle('open');
+    menuToggle.addEventListener('click', () => {
+        closePaste();
+        refModal.classList.add('open');
+    });
+
+    function closeRef() {
+        refModal.classList.remove('open');
+    }
+
+    refClose.addEventListener('click', closeRef);
+
+    refModal.addEventListener('click', (e) => {
+        if (e.target === refModal) closeRef();
     });
 
 const fisheyeCache = document.createElement('canvas');
@@ -1238,8 +1304,9 @@ function drawEnvironmentReflection(smooth, metal) {
         return true;
     }
 
-    function openModal() {
-        pasteModal.classList.add('open');
+    function openPaste() {
+        pasteDropdown.classList.add('open');
+        pasteToggle.classList.add('open');
         pasteInput.value = '';
         pasteError.textContent = '';
         pasteInput.classList.remove('invalid');
@@ -1247,8 +1314,9 @@ function drawEnvironmentReflection(smooth, metal) {
         setTimeout(() => pasteInput.focus(), 50);
     }
 
-    function closeModal() {
-        pasteModal.classList.remove('open');
+    function closePaste() {
+        pasteDropdown.classList.remove('open');
+        pasteToggle.classList.remove('open');
     }
 
     function updateApplyState() {
@@ -1260,17 +1328,19 @@ function drawEnvironmentReflection(smooth, metal) {
         }
     }
 
-    pasteToggle.addEventListener('click', openModal);
-    modalClose.addEventListener('click', closeModal);
-
-    pasteModal.addEventListener('click', (e) => {
-        if (e.target === pasteModal) closeModal();
+    pasteToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pasteDropdown.classList.contains('open')) {
+            closePaste();
+        } else {
+            openPaste();
+        }
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && pasteModal.classList.contains('open')) {
-            closeModal();
-        }
+        if (e.key !== 'Escape') return;
+        closePaste();
+        closeRef();
     });
 
     pasteInput.addEventListener('input', () => {
@@ -1310,7 +1380,7 @@ function drawEnvironmentReflection(smooth, metal) {
             return;
         }
         applyParsedColor(parsed);
-        closeModal();
+        closePaste();
     });
 
     presetButtons.forEach(btn => {
@@ -1319,6 +1389,7 @@ function drawEnvironmentReflection(smooth, metal) {
             presetButtons.forEach(b => b.classList.toggle('active', b === btn));
             updateVisibility();
             draw();
+            retrigger(canvas, 'pulse');
         });
     });
 
@@ -1341,13 +1412,30 @@ function drawEnvironmentReflection(smooth, metal) {
     const copySvg = `<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>`;
     const checkSvg = `<polyline points="20 6 9 17 4 12"></polyline>`;
 
+    function setCopyIcon(svg) {
+        copyIcon.innerHTML = svg;
+        copyIcon.classList.remove('swap');
+        void copyIcon.offsetWidth;
+        copyIcon.classList.add('swap');
+    }
+
+    function retrigger(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    }
+
     copyBtn.addEventListener('click', () => {
         const text = ssrOutput.textContent;
         const done = () => {
-            copyIcon.innerHTML = checkSvg;
+            setCopyIcon(checkSvg);
+            ssrOutput.classList.remove('flash');
+            void ssrOutput.offsetWidth;
+            ssrOutput.classList.add('flash');
             clearTimeout(copyTimeout);
             copyTimeout = setTimeout(() => {
-                copyIcon.innerHTML = copySvg;
+                setCopyIcon(copySvg);
             }, 1500);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
