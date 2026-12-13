@@ -100,7 +100,25 @@
             display: flex; flex-direction: column; gap: 16px;
         }
 
+        .preset-group {
+            display: flex; flex-wrap: wrap; gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 8px 12px; border-radius: 10px; border: none; cursor: pointer;
+            background: var(--slider-track); color: var(--text-muted);
+            font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.4px; transition: 0.2s;
+        }
+        .preset-btn:hover {
+            background: var(--accent); color: var(--bg-color);
+        }
+        .preset-btn.active {
+            background: var(--ssr-text); color: var(--bg-color);
+        }
+
         .slider-group { display: flex; flex-direction: column; gap: 8px; }
+        .slider-group.hidden { display: none; }
         
         .slider-group label {
             display: flex; justify-content: space-between; color: var(--text-muted);
@@ -126,7 +144,7 @@
         
         .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
         .sat-slider { background: linear-gradient(90deg, #808080, #ff0000) !important; }
-        .val-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
+        .bri-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
         
         .action-row { display: flex; gap: 12px; margin-top: 8px; }
         
@@ -174,47 +192,57 @@
 
     <div class="main-content">
         <div class="preview-area">
-            <div class="hsv-readout" id="hsvReadout">H=0.000 S=1.000 V=1.000</div>
+            <div class="hsv-readout" id="hsvReadout">H=0.000 S=1.000 B=1.000</div>
             <canvas id="paintCanvas" width="600" height="600"></canvas>
         </div>
 
         <div class="controls">
-            <div class="slider-group">
+            <div class="preset-group" id="presetGroup">
+                <button type="button" class="preset-btn active" data-mode="solid">Solid</button>
+                <button type="button" class="preset-btn" data-mode="matte">Matte</button>
+                <button type="button" class="preset-btn" data-mode="metallic">Metallic</button>
+                <button type="button" class="preset-btn" data-mode="chrome">Chrome</button>
+                <button type="button" class="preset-btn" data-mode="carbon">Carbon</button>
+                <button type="button" class="preset-btn" data-mode="pearlescent">Pearlescent</button>
+                <button type="button" class="preset-btn" data-mode="custom">Custom</button>
+            </div>
+
+            <div class="slider-group" id="hueGroup">
                 <label>HUE <span class="value-badge" id="hueVal">0.000</span></label>
                 <input type="range" id="hueSlider" min="0" max="1" step="0.001" value="0.0" class="hue-slider">
             </div>
-            <div class="slider-group">
+            <div class="slider-group" id="satGroup">
                 <label>SATURATION <span class="value-badge" id="satVal">1.000</span></label>
                 <input type="range" id="satSlider" min="0" max="1" step="0.001" value="1.0" class="sat-slider">
             </div>
-            <div class="slider-group">
-                <label>VALUE <span class="value-badge" id="valVal">1.000</span></label>
-                <input type="range" id="valSlider" min="0" max="1" step="0.001" value="1.0" class="val-slider">
+            <div class="slider-group" id="briGroup">
+                <label>BRIGHTNESS <span class="value-badge" id="briVal">1.000</span></label>
+                <input type="range" id="briSlider" min="0" max="1" step="0.001" value="1.0" class="bri-slider">
             </div>
-            <div class="slider-group">
+            <div class="slider-group hidden" id="metalGroup">
                 <label>METALLICNESS (M) <span class="value-badge" id="metalVal">0.00</span></label>
                 <input type="range" id="metalSlider" min="0" max="1" step="0.01" value="0.0">
             </div>
-            <div class="slider-group">
+            <div class="slider-group hidden" id="smoothGroup">
                 <label>SMOOTHNESS (Sm) <span class="value-badge" id="smoothVal">0.00</span></label>
                 <input type="range" id="smoothSlider" min="0" max="1" step="0.01" value="0.0">
             </div>
-            <div class="slider-group">
+            <div class="slider-group hidden" id="pearlGroup">
                 <label>PEARLESCENCE (P) <span class="value-badge" id="pearlVal">0.00</span></label>
                 <input type="range" id="pearlSlider" min="0" max="1" step="0.01" value="0.0">
             </div>
-            <div class="slider-group">
+            <div class="slider-group hidden" id="shiftGroup">
                 <label>COLOR SHIFT (Cs) <span class="value-badge" id="shiftVal">0.00</span></label>
                 <input type="range" id="shiftSlider" min="0" max="1" step="0.01" value="0.0">
             </div>
             
             <div class="action-row">
-                <button class="btn" id="resetBtn">Reset</button>
+                <button type="button" class="btn" id="resetBtn">Reset</button>
             </div>
 
             <div class="output-row">
-                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=1.000 V=1.000 M=0.00 Sm=0.00 P=0.00 Cs=0.00</div>
-                <button class="btn-copy" id="copyBtn">Copy</button>
+                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=1.000 B=1.000</div>
+                <button type="button" class="btn-copy" id="copyBtn">Copy</button>
             </div>
         </div>
     </div>
@@ -232,17 +260,26 @@
     offCanvas.height = H;
     const offCtx = offCanvas.getContext('2d');
 
+    let currentMode = 'solid';
+
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
     const hueSlider = document.getElementById('hueSlider');
     const satSlider = document.getElementById('satSlider');
-    const valSlider = document.getElementById('valSlider');
+    const briSlider = document.getElementById('briSlider');
     const metalSlider = document.getElementById('metalSlider');
     const smoothSlider = document.getElementById('smoothSlider');
     const pearlSlider = document.getElementById('pearlSlider');
     const shiftSlider = document.getElementById('shiftSlider');
 
+    const metalGroup = document.getElementById('metalGroup');
+    const smoothGroup = document.getElementById('smoothGroup');
+    const pearlGroup = document.getElementById('pearlGroup');
+    const shiftGroup = document.getElementById('shiftGroup');
+
     const hueVal = document.getElementById('hueVal');
     const satVal = document.getElementById('satVal');
-    const valVal = document.getElementById('valVal');
+    const briVal = document.getElementById('briVal');
     const metalVal = document.getElementById('metalVal');
     const smoothVal = document.getElementById('smoothVal');
     const pearlVal = document.getElementById('pearlVal');
@@ -274,44 +311,116 @@
         return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
     }
 
+    function getRenderParams(h, s, b, customMetal, customSmooth, customPearl, customShift) {
+        switch (currentMode) {
+            case 'solid':
+                return { metal: 0.0, smooth: 1.0, pearl: 0.0, shift: 0.0, carbon: false, chrome: false };
+            case 'chrome':
+                return { metal: 1.0, smooth: 1.0, pearl: 0.0, shift: 0.0, carbon: false, chrome: true };
+            case 'matte':
+                return { metal: 0.0, smooth: 0.5, pearl: 0.0, shift: 0.0, carbon: false, chrome: false };
+            case 'metallic':
+                return { metal: 0.4, smooth: 0.7, pearl: 0.0, shift: 0.0, carbon: false, chrome: false };
+            case 'carbon':
+                return { metal: 0.25, smooth: 0.65, pearl: 0.0, shift: 0.0, carbon: true, chrome: false };
+            case 'pearlescent':
+                return { metal: 0.4, smooth: 0.7, pearl: 0.75, shift: customShift, carbon: false, chrome: false };
+            case 'custom':
+            default:
+                return { metal: customMetal, smooth: customSmooth, pearl: customPearl, shift: customShift, carbon: false, chrome: false };
+        }
+    }
+
+    function updateVisibility() {
+        const isPearlescent = currentMode === 'pearlescent';
+        const isCustom = currentMode === 'custom';
+
+        metalGroup.classList.toggle('hidden', !isCustom);
+        smoothGroup.classList.toggle('hidden', !isCustom);
+        pearlGroup.classList.toggle('hidden', !isCustom);
+        shiftGroup.classList.toggle('hidden', !(isCustom || isPearlescent));
+    }
+
+    function formatOutput(mode, h, s, b, metal, smooth, pearl, shift) {
+        const base = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
+        if (mode === 'pearlescent') {
+            return `${base} Cs=${shift.toFixed(2)}`;
+        }
+        if (mode === 'custom') {
+            return `${base} M=${metal.toFixed(2)} Sm=${smooth.toFixed(2)} P=${pearl.toFixed(2)} Cs=${shift.toFixed(2)}`;
+        }
+        return base;
+    }
+
+    function drawCarbonWeave(h, s, b) {
+        const weaveCanvas = document.createElement('canvas');
+        weaveCanvas.width = 24;
+        weaveCanvas.height = 24;
+        const wctx = weaveCanvas.getContext('2d');
+
+        const [r, g, bl] = hsvToRgb(h, s * 0.45, Math.min(b * 0.45, 0.55));
+        wctx.fillStyle = `rgb(${Math.round(r * 0.4)}, ${Math.round(g * 0.4)}, ${Math.round(bl * 0.4)})`;
+        wctx.fillRect(0, 0, 24, 24);
+
+        wctx.fillStyle = `rgba(${r}, ${g}, ${bl}, 0.45)`;
+        wctx.fillRect(0, 0, 12, 12);
+        wctx.fillRect(12, 12, 12, 12);
+
+        wctx.fillStyle = `rgba(255, 255, 255, 0.08)`;
+        wctx.fillRect(0, 0, 12, 3);
+        wctx.fillRect(12, 12, 12, 3);
+
+        const pattern = ctx.createPattern(weaveCanvas, 'repeat');
+        if (pattern) {
+            ctx.save();
+            ctx.globalAlpha = 0.75;
+            ctx.fillStyle = pattern;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+        }
+    }
+
     function draw() {
         ctx.clearRect(0, 0, W, H);
         offCtx.clearRect(0, 0, W, H);
 
         const h = parseFloat(hueSlider.value);
         const s = parseFloat(satSlider.value);
-        const v = parseFloat(valSlider.value);
-        const metal = parseFloat(metalSlider.value);
-        const smooth = parseFloat(smoothSlider.value);
-        const pearl = parseFloat(pearlSlider.value);
-        const shift = parseFloat(shiftSlider.value);
+        const b = parseFloat(briSlider.value);
+        const rawMetal = parseFloat(metalSlider.value);
+        const rawSmooth = parseFloat(smoothSlider.value);
+        const rawPearl = parseFloat(pearlSlider.value);
+        const rawShift = parseFloat(shiftSlider.value);
 
         hueVal.textContent = h.toFixed(3);
         satVal.textContent = s.toFixed(3);
-        valVal.textContent = v.toFixed(3);
-        metalVal.textContent = metal.toFixed(2);
-        smoothVal.textContent = smooth.toFixed(2);
-        pearlVal.textContent = pearl.toFixed(2);
-        shiftVal.textContent = shift.toFixed(2);
+        briVal.textContent = b.toFixed(3);
+        metalVal.textContent = rawMetal.toFixed(2);
+        smoothVal.textContent = rawSmooth.toFixed(2);
+        pearlVal.textContent = rawPearl.toFixed(2);
+        shiftVal.textContent = rawShift.toFixed(2);
 
-        hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} V=${v.toFixed(3)}`;
+        hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
+        ssrOutput.textContent = formatOutput(currentMode, h, s, b, rawMetal, rawSmooth, rawPearl, rawShift);
 
-        ssrOutput.textContent = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} V=${v.toFixed(3)} M=${metal.toFixed(2)} Sm=${smooth.toFixed(2)} P=${pearl.toFixed(2)} Cs=${shift.toFixed(2)}`;
+        const { metal, smooth, pearl, shift, carbon, chrome } = getRenderParams(
+            h, s, b, rawMetal, rawSmooth, rawPearl, rawShift
+        );
 
-        const baseColor = hsvToRgb(h, s, v);
-        
-        const effectiveSat = Math.min(s * (1 + metal * 0.4), 1.0); 
-        const effectiveVal = Math.min(v * (1 + metal * 0.4), 1.0);
+        const baseColor = hsvToRgb(h, s, b);
+        const effectiveSat = Math.min(s * (1 + metal * 0.4), 1.0);
+        const effectiveBri = Math.min(b * (1 + metal * 0.4), 1.0);
+        const vividColor = hsvToRgb(h, effectiveSat, effectiveBri);
 
-        const vividColor = hsvToRgb(h, effectiveSat, effectiveVal);
-
-        const pearlTargetOffset = 0.15; 
-        const shiftRotation = shift * 0.75; 
-        
+        const pearlTargetOffset = 0.15;
+        const shiftRotation = shift * 0.75;
         const pearlHue = ((h + pearlTargetOffset + shiftRotation) % 1 + 1) % 1;
-        const pearlColor = hsvToRgb(pearlHue, Math.min(effectiveSat * 0.85 + 0.1, 1.0), Math.min(effectiveVal * 1.05, 1.0));
+        const pearlColor = hsvToRgb(
+            pearlHue,
+            Math.min(effectiveSat * 0.85 + 0.1, 1.0),
+            Math.min(effectiveBri * 1.05, 1.0)
+        );
 
-        // --- DRAW MAIN SPHERE ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -322,12 +431,15 @@
         const lx = cx - radius * 0.4;
         const ly = cy - radius * 0.4;
 
-        const grad = ctx.createRadialGradient(lx, ly, radius * 0.05, cx + radius * 0.2, cy + radius * 0.2, radius * 1.2);
+        const grad = ctx.createRadialGradient(
+            lx, ly, radius * 0.05,
+            cx + radius * 0.2, cy + radius * 0.2, radius * 1.2
+        );
 
         const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
         const dark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.1 + metal * 0.3)))));
         const bright = vividColor.map(c => Math.min(255, Math.round(c + (255 - c) * (0.1 + metal * 0.4))));
-        const mid = vividColor.map((c, i) => Math.round(c + (bright[i] - c) * 0.45));
+        const mid = vividColor.map((c, idx) => Math.round(c + (bright[idx] - c) * 0.45));
 
         grad.addColorStop(0.0, `rgb(${bright.join(',')})`);
         grad.addColorStop(0.2, `rgb(${mid.join(',')})`);
@@ -338,19 +450,26 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
+        if (carbon) {
+            drawCarbonWeave(h, s, b);
+        }
+
         if (pearl > 0.01) {
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-            const pa = pearl * 0.98; 
-            pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa})`);
-            pearlGrad.addColorStop(1.0, `rgba(${pearlColor.join(',')},${pa})`); 
+            const pa = pearl * 0.65;
+            pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa * 0.6})`);
+            pearlGrad.addColorStop(1.0, `rgba(${pearlColor.join(',')},${pa})`);
             ctx.fillStyle = pearlGrad;
             ctx.fillRect(0, 0, W, H);
 
             const speckX = cx + radius * 0.55;
             const speckY = cy + radius * 0.55;
             const speckRadius = radius * 0.25;
-            
-            const baseSpecGrad = ctx.createRadialGradient(speckX, speckY, radius * 0.05, speckX, speckY, speckRadius);
+
+            const baseSpecGrad = ctx.createRadialGradient(
+                speckX, speckY, radius * 0.05,
+                speckX, speckY, speckRadius
+            );
             baseSpecGrad.addColorStop(0.0, `rgba(${baseColor.join(',')},${pearl * 0.35})`);
             baseSpecGrad.addColorStop(1.0, `rgba(${baseColor.join(',')},0)`);
             ctx.fillStyle = baseSpecGrad;
@@ -359,16 +478,20 @@
         ctx.restore();
 
         // --- DRAW CLEAN SPECULAR HIGHLIGHT ON OFFSCREEN CANVAS ---
-        const hlBase = hsvToRgb(h, s * 0.7, 1.0);
+        const hlBase = hsvToRgb(h, s * 0.45, 1.0);
         const specColor = [
-            Math.round(255 * (1 - metal) + hlBase[0] * metal),
-            Math.round(255 * (1 - metal) + hlBase[1] * metal),
-            Math.round(255 * (1 - metal) + hlBase[2] * metal)
+            Math.round(255 * (1 - metal * 0.65) + hlBase[0] * (metal * 0.65)),
+            Math.round(255 * (1 - metal * 0.65) + hlBase[1] * (metal * 0.65)),
+            Math.round(255 * (1 - metal * 0.65) + hlBase[2] * (metal * 0.65))
         ];
         const [sr, sgRgb, sb] = specColor;
 
-        const specSize = radius * (0.15 + smooth * 0.55); 
-        const specIntensity = 0.85;
+        const specSize = chrome
+            ? radius * 0.22
+            : radius * (0.14 + smooth * 0.42);
+        const specIntensity = chrome
+            ? 1.0
+            : (0.45 + smooth * 0.45);
 
         offCtx.save();
         offCtx.beginPath();
@@ -376,10 +499,17 @@
         offCtx.clip();
 
         const sg = offCtx.createRadialGradient(lx, ly, 0, lx, ly, specSize);
-        sg.addColorStop(0.0, `rgba(${sr},${sgRgb},${sb},${specIntensity})`);
-        sg.addColorStop(0.35, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.55})`);
-        sg.addColorStop(0.7, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.15})`);
-        sg.addColorStop(1.0, `rgba(${sr},${sgRgb},${sb},0)`);
+        if (chrome) {
+            sg.addColorStop(0.0, `rgba(255,255,255,1.0)`);
+            sg.addColorStop(0.22, `rgba(${sr},${sgRgb},${sb},0.92)`);
+            sg.addColorStop(0.55, `rgba(${sr},${sgRgb},${sb},0.35)`);
+            sg.addColorStop(1.0, `rgba(${sr},${sgRgb},${sb},0)`);
+        } else {
+            sg.addColorStop(0.0, `rgba(${sr},${sgRgb},${sb},${specIntensity})`);
+            sg.addColorStop(0.35, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.5})`);
+            sg.addColorStop(0.7, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.12})`);
+            sg.addColorStop(1.0, `rgba(${sr},${sgRgb},${sb},0)`);
+        }
 
         offCtx.fillStyle = sg;
         offCtx.fillRect(0, 0, W, H);
@@ -390,7 +520,6 @@
         ctx.drawImage(offCanvas, 0, 0);
         ctx.restore();
 
-        // --- EDGE SHADOW ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -408,14 +537,23 @@
         ctx.restore();
     }
 
-    [hueSlider, satSlider, valSlider, metalSlider, smoothSlider, pearlSlider, shiftSlider].forEach(s => {
+    presetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentMode = btn.dataset.mode;
+            presetButtons.forEach(b => b.classList.toggle('active', b === btn));
+            updateVisibility();
+            draw();
+        });
+    });
+
+    [hueSlider, satSlider, briSlider, metalSlider, smoothSlider, pearlSlider, shiftSlider].forEach(s => {
         s.addEventListener('input', draw);
     });
 
     resetBtn.addEventListener('click', () => {
         hueSlider.value = 0.0;
         satSlider.value = 1.0;
-        valSlider.value = 1.0;
+        briSlider.value = 1.0;
         metalSlider.value = 0.0;
         smoothSlider.value = 0.0;
         pearlSlider.value = 0.0;
@@ -458,9 +596,9 @@
         draw();
     });
 
+    updateVisibility();
     draw();
 </script>
 
 </body>
-    </html>
-                    
+</html>
