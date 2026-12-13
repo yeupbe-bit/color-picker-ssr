@@ -174,7 +174,7 @@
 
     <div class="main-content">
         <div class="preview-area">
-            <div class="hsv-readout" id="hsvReadout">H=0.000 S=0.000 V=0.000</div>
+            <div class="hsv-readout" id="hsvReadout">H=0.000 S=1.000 V=1.000</div>
             <canvas id="paintCanvas" width="600" height="600"></canvas>
         </div>
 
@@ -184,12 +184,12 @@
                 <input type="range" id="hueSlider" min="0" max="1" step="0.001" value="0.0" class="hue-slider">
             </div>
             <div class="slider-group">
-                <label>SATURATION <span class="value-badge" id="satVal">0.000</span></label>
-                <input type="range" id="satSlider" min="0" max="1" step="0.001" value="0.0" class="sat-slider">
+                <label>SATURATION <span class="value-badge" id="satVal">1.000</span></label>
+                <input type="range" id="satSlider" min="0" max="1" step="0.001" value="1.0" class="sat-slider">
             </div>
             <div class="slider-group">
-                <label>VALUE <span class="value-badge" id="valVal">0.000</span></label>
-                <input type="range" id="valSlider" min="0" max="1" step="0.001" value="0.0" class="val-slider">
+                <label>VALUE <span class="value-badge" id="valVal">1.000</span></label>
+                <input type="range" id="valSlider" min="0" max="1" step="0.001" value="1.0" class="val-slider">
             </div>
             <div class="slider-group">
                 <label>METALLICNESS (M) <span class="value-badge" id="metalVal">0.00</span></label>
@@ -213,7 +213,7 @@
             </div>
 
             <div class="output-row">
-                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=0.000 V=0.000 M=0.00 Sm=0.00 P=0.00 Cs=0.00</div>
+                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=1.000 V=1.000 M=0.00 Sm=0.00 P=0.00 Cs=0.00</div>
                 <button class="btn-copy" id="copyBtn">Copy</button>
             </div>
         </div>
@@ -226,6 +226,11 @@
     const W = 600, H = 600;
     const cx = W / 2, cy = H / 2;
     const radius = 280;
+
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = W;
+    offCanvas.height = H;
+    const offCtx = offCanvas.getContext('2d');
 
     const hueSlider = document.getElementById('hueSlider');
     const satSlider = document.getElementById('satSlider');
@@ -271,6 +276,7 @@
 
     function draw() {
         ctx.clearRect(0, 0, W, H);
+        offCtx.clearRect(0, 0, W, H);
 
         const h = parseFloat(hueSlider.value);
         const s = parseFloat(satSlider.value);
@@ -294,12 +300,18 @@
 
         const baseColor = hsvToRgb(h, s, v);
         
+        const effectiveSat = Math.min(s * (1 + metal * 0.4), 1.0); 
+        const effectiveVal = Math.min(v * (1 + metal * 0.4), 1.0);
+
+        const vividColor = hsvToRgb(h, effectiveSat, effectiveVal);
+
         const pearlTargetOffset = 0.15; 
         const shiftRotation = shift * 0.75; 
         
         const pearlHue = ((h + pearlTargetOffset + shiftRotation) % 1 + 1) % 1;
-        const pearlColor = hsvToRgb(pearlHue, Math.min(s * 0.85 + 0.1, 1.0), Math.min(v * 1.05, 1.0));
+        const pearlColor = hsvToRgb(pearlHue, Math.min(effectiveSat * 0.85 + 0.1, 1.0), Math.min(effectiveVal * 1.05, 1.0));
 
+        // --- DRAW MAIN SPHERE ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -312,15 +324,15 @@
 
         const grad = ctx.createRadialGradient(lx, ly, radius * 0.05, cx + radius * 0.2, cy + radius * 0.2, radius * 1.2);
 
-        const veryDark = baseColor.map(c => Math.max(0, Math.round(c - (c * metal * 0.9))));
-        const dark = baseColor.map(c => Math.max(0, Math.round(c - (c * metal * 0.5))));
-        const mid = baseColor.map(c => Math.min(255, Math.round(c + (255 - c) * (metal * 0.1))));
-        const bright = baseColor.map(c => Math.min(255, Math.round(c + (255 - c) * (metal * 0.8))));
+        const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
+        const dark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.1 + metal * 0.3)))));
+        const bright = vividColor.map(c => Math.min(255, Math.round(c + (255 - c) * (0.1 + metal * 0.4))));
+        const mid = vividColor.map((c, i) => Math.round(c + (bright[i] - c) * 0.45));
 
         grad.addColorStop(0.0, `rgb(${bright.join(',')})`);
-        grad.addColorStop(0.15, `rgb(${mid.join(',')})`);
-        grad.addColorStop(0.5, `rgb(${baseColor.join(',')})`);
-        grad.addColorStop(0.85, `rgb(${dark.join(',')})`);
+        grad.addColorStop(0.2, `rgb(${mid.join(',')})`);
+        grad.addColorStop(0.6, `rgb(${vividColor.join(',')})`);
+        grad.addColorStop(0.9, `rgb(${dark.join(',')})`);
         grad.addColorStop(1.0, `rgb(${veryDark.join(',')})`);
 
         ctx.fillStyle = grad;
@@ -344,24 +356,50 @@
             ctx.fillStyle = baseSpecGrad;
             ctx.fillRect(0, 0, W, H);
         }
+        ctx.restore();
 
-        const specSize = radius * (0.1 + smooth * 0.6);
-        const specIntensity = 0.1 + metal * 0.8 + smooth * 0.4;
+        // --- DRAW CLEAN SPECULAR HIGHLIGHT ON OFFSCREEN CANVAS ---
+        const hlBase = hsvToRgb(h, s * 0.7, 1.0);
+        const specColor = [
+            Math.round(255 * (1 - metal) + hlBase[0] * metal),
+            Math.round(255 * (1 - metal) + hlBase[1] * metal),
+            Math.round(255 * (1 - metal) + hlBase[2] * metal)
+        ];
+        const [sr, sgRgb, sb] = specColor;
 
-        const sg = ctx.createRadialGradient(lx, ly, radius * 0.02, lx, ly, specSize);
-        sg.addColorStop(0.0, `rgba(255,255,255,${Math.min(1, specIntensity)})`);
-        sg.addColorStop(0.3, `rgba(255,255,255,${Math.min(0.8, specIntensity * 0.7)})`);
-        sg.addColorStop(1.0, `rgba(255,255,255,0)`);
+        const specSize = radius * (0.15 + smooth * 0.55); 
+        const specIntensity = 0.85;
 
-        ctx.fillStyle = sg;
+        offCtx.save();
+        offCtx.beginPath();
+        offCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+        offCtx.clip();
+
+        const sg = offCtx.createRadialGradient(lx, ly, 0, lx, ly, specSize);
+        sg.addColorStop(0.0, `rgba(${sr},${sgRgb},${sb},${specIntensity})`);
+        sg.addColorStop(0.35, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.55})`);
+        sg.addColorStop(0.7, `rgba(${sr},${sgRgb},${sb},${specIntensity * 0.15})`);
+        sg.addColorStop(1.0, `rgba(${sr},${sgRgb},${sb},0)`);
+
+        offCtx.fillStyle = sg;
+        offCtx.fillRect(0, 0, W, H);
+        offCtx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(offCanvas, 0, 0);
+        ctx.restore();
+
+        // --- EDGE SHADOW ---
+        ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.clip();
 
         const rg = ctx.createRadialGradient(cx, cy, radius * 0.6, cx, cy, radius * 1.0);
-        rg.addColorStop(0.0, 'rgba(0,0,0,0)');
-        rg.addColorStop(0.7, `rgba(0,0,0,${0.05 + metal * 0.3})`);
-        rg.addColorStop(1.0, `rgba(0,0,0,${0.3 + metal * 0.6})`);
+        rg.addColorStop(0.0, `rgba(0,0,0,0)`);
+        rg.addColorStop(0.7, `rgba(0,0,0,${0.05 + metal * 0.2})`);
+        rg.addColorStop(1.0, `rgba(0,0,0,${0.3 + metal * 0.5})`);
         ctx.fillStyle = rg;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -376,8 +414,8 @@
 
     resetBtn.addEventListener('click', () => {
         hueSlider.value = 0.0;
-        satSlider.value = 0.0;
-        valSlider.value = 0.0;
+        satSlider.value = 1.0;
+        valSlider.value = 1.0;
         metalSlider.value = 0.0;
         smoothSlider.value = 0.0;
         pearlSlider.value = 0.0;
@@ -425,3 +463,4 @@
 
 </body>
     </html>
+                    
