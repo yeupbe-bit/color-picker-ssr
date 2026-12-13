@@ -51,41 +51,23 @@
             -webkit-touch-callout: none;
         }
 
-        button,
-        input,
-        canvas,
-        .card,
-        .preview-area,
-        .controls,
-        .slider-group,
-        .preset-group,
-        .action-row,
-        .output-row,
-        .header,
-        .site-title,
-        .hsv-readout {
+        button, input, canvas, .card, .preview-area, .controls,
+        .slider-group, .preset-group, .action-row, .output-row,
+        .header, .site-title, .hsv-readout {
             outline: none;
             -webkit-tap-highlight-color: transparent;
         }
 
-        button:focus,
-        input:focus,
-        canvas:focus,
-        button:focus-visible,
-        input:focus-visible {
+        button:focus, input:focus, canvas:focus,
+        button:focus-visible, input:focus-visible {
             outline: none;
             box-shadow: none;
         }
 
-        button::-moz-focus-inner {
-            border: 0;
-            padding: 0;
-        }
+        button::-moz-focus-inner { border: 0; padding: 0; }
 
         input[type=range]::-moz-range-track,
-        input[type=range]::-moz-range-thumb {
-            outline: none;
-        }
+        input[type=range]::-moz-range-thumb { outline: none; }
 
         body {
             background: var(--bg-color); margin: 0; padding: 20px;
@@ -111,24 +93,17 @@
         }
 
         .site-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            color: var(--text-muted);
+            font-size: 1.1rem; font-weight: 600;
+            letter-spacing: 0.3px; color: var(--text-muted);
         }
 
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
 
         .icon-btn {
             background: var(--slider-track); border: none; cursor: pointer;
             color: var(--text-main); padding: 10px;
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
             transition: color 0.2s, background 0.2s, transform 0.2s;
-            -webkit-tap-highlight-color: transparent;
         }
         .icon-btn:hover { background: var(--accent); transform: scale(1.05); }
         .icon-btn:active { transform: scale(0.97); }
@@ -146,7 +121,6 @@
             display: flex; align-items: center; justify-content: center;
             position: relative; padding: 20px;
             overflow: hidden; transition: background 0.3s;
-            -webkit-tap-highlight-color: transparent;
         }
 
         #paintCanvas {
@@ -154,9 +128,7 @@
             width: 300px; height: 300px;
             border-radius: 50%;
             box-shadow: 0 10px 40px var(--shadow);
-            display: block;
-            object-fit: contain;
-            -webkit-tap-highlight-color: transparent;
+            display: block; object-fit: contain;
         }
 
         .hsv-readout {
@@ -164,10 +136,8 @@
             background: var(--readout-bg);
             padding: 8px 16px; border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            pointer-events: none;
-            box-shadow: 0 4px 12px var(--shadow);
+            color: var(--text-muted); font-size: 0.85rem;
+            pointer-events: none; box-shadow: 0 4px 12px var(--shadow);
             z-index: 10;
         }
 
@@ -176,24 +146,17 @@
             display: flex; flex-direction: column; gap: 16px;
         }
 
-        .preset-group {
-            display: flex; flex-wrap: wrap; gap: 8px;
-        }
+        .preset-group { display: flex; flex-wrap: wrap; gap: 8px; }
 
         .preset-btn {
             padding: 8px 12px; border-radius: 10px; border: none; cursor: pointer;
             background: var(--slider-track); color: var(--text-muted);
             font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
             letter-spacing: 0.4px; transition: background 0.2s, color 0.2s, transform 0.1s;
-            -webkit-tap-highlight-color: transparent;
         }
-        .preset-btn:hover {
-            background: var(--accent); color: var(--bg-color);
-        }
+        .preset-btn:hover { background: var(--accent); color: var(--bg-color); }
         .preset-btn:active { transform: scale(0.97); }
-        .preset-btn.active {
-            background: var(--ssr-text); color: var(--bg-color);
-        }
+        .preset-btn.active { background: var(--ssr-text); color: var(--bg-color); }
 
         .slider-group { display: flex; flex-direction: column; gap: 8px; }
         .slider-group.hidden { display: none; }
@@ -212,13 +175,11 @@
             -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
             background: var(--slider-track); outline: none;
             transition: background 0.3s;
-            -webkit-tap-highlight-color: transparent;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
             background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
-            cursor: pointer; transition: transform 0.1s;
-            border: none;
+            cursor: pointer; transition: transform 0.1s; border: none;
         }
         input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
         input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
@@ -239,7 +200,6 @@
             cursor: pointer; border: none; transition: background 0.2s, color 0.2s, transform 0.1s;
             background: var(--slider-track); color: var(--text-main);
             display: flex; align-items: center; justify-content: center;
-            -webkit-tap-highlight-color: transparent;
         }
         .btn:hover { background: var(--accent); color: var(--bg-color); }
         .btn:active { transform: scale(0.98); }
@@ -249,191 +209,87 @@
         .ssr-box {
             flex: 1; background: var(--bg-color); padding: 14px; border-radius: 12px;
             font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ssr-text);
-            white-space: nowrap; overflow-x: auto;
-            display: flex; align-items: center;
+            white-space: nowrap; overflow-x: auto; display: flex; align-items: center;
         }
 
         .btn-copy {
             background: var(--ssr-text); color: var(--bg-color);
             padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer;
             border: none; transition: opacity 0.2s, transform 0.1s;
-            -webkit-tap-highlight-color: transparent;
         }
         .btn-copy:hover { opacity: 0.8; }
         .btn-copy:active { transform: scale(0.97); }
 
-        /* ============================================
-           MODAL — solid dark overlay, no blur
-        ============================================ */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
+            position: fixed; inset: 0;
             background: var(--modal-backdrop);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-            opacity: 0;
-            transition: opacity 0.2s;
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; padding: 20px; opacity: 0; transition: opacity 0.2s;
         }
-        .modal-backdrop.open {
-            display: flex;
-            opacity: 1;
-        }
+        .modal-backdrop.open { display: flex; opacity: 1; }
 
         .modal {
-            background: var(--modal-bg);
-            border-radius: 20px;
-            padding: 28px;
-            width: 100%;
-            max-width: 520px;
-            max-height: 90vh;
-            overflow-y: auto;
+            background: var(--modal-bg); border-radius: 20px; padding: 28px;
+            width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
             box-shadow: 0 20px 60px var(--shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            transform: translateY(10px);
-            transition: transform 0.2s;
+            display: flex; flex-direction: column; gap: 18px;
+            transform: translateY(10px); transition: transform 0.2s;
         }
-        .modal-backdrop.open .modal {
-            transform: translateY(0);
-        }
+        .modal-backdrop.open .modal { transform: translateY(0); }
 
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .modal-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .modal-title { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
         .modal-close {
-            background: var(--slider-track);
-            border: none;
-            cursor: pointer;
-            color: var(--text-muted);
-            width: 34px; height: 34px;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.2s, color 0.2s;
-            flex-shrink: 0;
+            background: var(--slider-track); border: none; cursor: pointer;
+            color: var(--text-muted); width: 34px; height: 34px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, color 0.2s; flex-shrink: 0;
         }
         .modal-close:hover { background: var(--accent); color: var(--bg-color); }
         .modal-close svg { width: 18px; height: 18px; }
 
-        .modal-desc {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
+        .modal-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
 
         .code-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: var(--bg-color);
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--text-muted);
+            display: flex; flex-direction: column; gap: 8px;
+            background: var(--bg-color); padding: 14px 16px; border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);
         }
-        .code-list div {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .code-list span:first-child {
-            color: var(--text-main);
-            font-weight: 600;
-            flex-shrink: 0;
-        }
-        .code-list span:last-child {
-            color: var(--ssr-text);
-            text-align: right;
-            word-break: break-all;
-        }
+        .code-list div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .code-list span:first-child { color: var(--text-main); font-weight: 600; flex-shrink: 0; }
+        .code-list span:last-child { color: var(--ssr-text); text-align: right; word-break: break-all; }
 
         .modal-input {
-            width: 100%;
-            background: var(--input-bg);
-            border: 2px solid transparent;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: var(--text-main);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            outline: none;
-            transition: border-color 0.2s;
-            -webkit-user-select: text;
-            user-select: text;
+            width: 100%; background: var(--input-bg);
+            border: 2px solid transparent; border-radius: 12px;
+            padding: 14px 16px; color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            outline: none; transition: border-color 0.2s;
+            -webkit-user-select: text; user-select: text;
         }
-        .modal-input:focus {
-            border-color: var(--accent);
-        }
-        .modal-input.invalid {
-            border-color: #ff4444;
-        }
-        .modal-input::placeholder {
-            color: var(--text-muted);
-            opacity: 0.6;
-        }
+        .modal-input:focus { border-color: var(--accent); }
+        .modal-input.invalid { border-color: #ff4444; }
+        .modal-input::placeholder { color: var(--text-muted); opacity: 0.6; }
 
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 4px;
-        }
+        .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
 
         .modal-btn {
-            flex: 1;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.88rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            flex: 1; padding: 12px 16px; border-radius: 12px; border: none;
+            cursor: pointer; font-weight: 600; font-size: 0.88rem;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
             transition: background 0.2s, color 0.2s, transform 0.1s, opacity 0.2s;
-            -webkit-tap-highlight-color: transparent;
         }
         .modal-btn:active { transform: scale(0.98); }
         .modal-btn svg { width: 16px; height: 16px; }
 
-        .modal-btn.secondary {
-            background: var(--slider-track);
-            color: var(--text-main);
-        }
-        .modal-btn.secondary:hover {
-            background: var(--accent);
-            color: var(--bg-color);
-        }
+        .modal-btn.secondary { background: var(--slider-track); color: var(--text-main); }
+        .modal-btn.secondary:hover { background: var(--accent); color: var(--bg-color); }
 
-        .modal-btn.primary {
-            background: var(--ssr-text);
-            color: var(--bg-color);
-        }
+        .modal-btn.primary { background: var(--ssr-text); color: var(--bg-color); }
         .modal-btn.primary:hover { opacity: 0.85; }
-        .modal-btn.primary:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+        .modal-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        .modal-error {
-            font-size: 0.8rem;
-            color: #ff6666;
-            min-height: 1.1em;
-            margin-top: -8px;
-        }
+        .modal-error { font-size: 0.8rem; color: #ff6666; min-height: 1.1em; margin-top: -8px; }
 
         @media (max-width: 768px) {
             .main-content { flex-direction: column; align-items: center; }
@@ -521,9 +377,6 @@
     </div>
 </div>
 
-<!-- ============================================
-     PASTE COLOR MODAL
-============================================ -->
 <div class="modal-backdrop" id="pasteModal">
     <div class="modal">
         <div class="modal-header">
@@ -620,6 +473,54 @@
     const modalApplyBtn = document.getElementById('modalApplyBtn');
 
     /* ============================================
+       SKYBOX IMAGE LOADING
+       Loads sky.jpg as an equirectangular panorama.
+       Falls back to the procedural sunset if missing.
+    ============================================ */
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 4;
+    skyCanvas.height = 512;
+    let skyLoaded = false;
+
+    const skyImage = new Image();
+    skyImage.crossOrigin = 'anonymous';
+    skyImage.onload = () => {
+        // Draw the equirect image into a canvas we can sample later.
+        // We keep it at its natural size; sampling happens at draw time.
+        skyCanvas.width = skyImage.naturalWidth || 2048;
+        skyCanvas.height = skyImage.naturalHeight || 1024;
+        const sctx = skyCanvas.getContext('2d');
+        sctx.drawImage(skyImage, 0, 0);
+        skyLoaded = true;
+        draw(); // redraw with the real skybox
+    };
+    skyImage.onerror = () => {
+        // Fallback: build the procedural sunset strip into skyCanvas
+        const sctx = skyCanvas.getContext('2d');
+        skyCanvas.width = 4;
+        skyCanvas.height = 512;
+        const envGrad = sctx.createLinearGradient(0, 0, 0, 512);
+        envGrad.addColorStop(0.00, 'rgba(12, 18, 42, 1.0)');
+        envGrad.addColorStop(0.12, 'rgba(24, 38, 78, 1.0)');
+        envGrad.addColorStop(0.26, 'rgba(52, 74, 128, 1.0)');
+        envGrad.addColorStop(0.38, 'rgba(122, 128, 168, 1.0)');
+        envGrad.addColorStop(0.46, 'rgba(214, 158, 132, 1.0)');
+        envGrad.addColorStop(0.50, 'rgba(255, 178, 108, 1.0)');
+        envGrad.addColorStop(0.535,'rgba(255, 226, 158, 1.0)');
+        envGrad.addColorStop(0.56, 'rgba(255, 196, 128, 1.0)');
+        envGrad.addColorStop(0.62, 'rgba(196, 120, 84, 1.0)');
+        envGrad.addColorStop(0.70, 'rgba(96, 60, 54, 1.0)');
+        envGrad.addColorStop(0.82, 'rgba(42, 28, 30, 1.0)');
+        envGrad.addColorStop(1.00, 'rgba(10, 8, 12, 1.0)');
+        sctx.fillStyle = envGrad;
+        sctx.fillRect(0, 0, 4, 512);
+        skyLoaded = false;
+        draw();
+    };
+    // Point this at your downloaded sky.jpg (or any equirect JPG/PNG)
+    skyImage.src = 'sky.jpg';
+
+    /* ============================================
        COLOR CONVERSION HELPERS
     ============================================ */
 
@@ -683,7 +584,7 @@
         }
         return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
     }
-    
+
     function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 
     function parseColorInput(str) {
@@ -691,7 +592,6 @@
         const s = str.trim();
         if (!s) return null;
 
-        // SSR-Paint
         if (/SSR-Paint/i.test(s) || /H\s*=/.test(s)) {
             const hMatch = s.match(/H\s*=\s*([\d.]+)/i);
             const sMatch = s.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
@@ -715,13 +615,10 @@
             return result;
         }
 
-        // HEX
         const hexMatch = s.match(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
         if (hexMatch) {
             let hex = hexMatch[1];
-            if (hex.length === 3) {
-                hex = hex.split('').map(c => c + c).join('');
-            }
+            if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
             const r = parseInt(hex.slice(0, 2), 16);
             const g = parseInt(hex.slice(2, 4), 16);
             const b = parseInt(hex.slice(4, 6), 16);
@@ -729,7 +626,6 @@
             return { type: 'rgb', h, s: sv, b: v, r, g, b };
         }
 
-        // RGB / RGBA
         const rgbMatch = s.match(/^rgba?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)/i);
         if (rgbMatch) {
             const r = clamp01(parseFloat(rgbMatch[1]) / 255) * 255;
@@ -739,7 +635,6 @@
             return { type: 'rgb', h, s: sv, b: v, r: Math.round(r), g: Math.round(g), b: Math.round(b) };
         }
 
-        // HSL / HSLA
         const hslMatch = s.match(/^hsla?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
         if (hslMatch) {
             const h = clamp01(parseFloat(hslMatch[1]) / 360);
@@ -750,7 +645,6 @@
             return { type: 'hsl', h: hh, s: sv, b: v, r, g, b };
         }
 
-        // HSV / HSB
         const hsvMatch = s.match(/^hs[vb]\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
         if (hsvMatch) {
             const h = clamp01(parseFloat(hsvMatch[1]) / 360);
@@ -760,6 +654,77 @@
         }
 
         return null;
+    }
+
+    /* ============================================
+       EQUIRECTANGULAR SKYBOX REFLECTION
+       Samples the loaded sky.jpg (or fallback strip)
+       across the disc, masked to a Fresnel rim.
+       Smoothness gates strength and crispness.
+    ============================================ */
+
+    function drawEnvironmentReflection(smooth, metal) {
+        const reflectionStrength = smooth * (0.5 + metal * 0.5);
+        if (reflectionStrength < 0.01) return;
+
+        // Build the reflection buffer.
+        const reflCanvas = document.createElement('canvas');
+        reflCanvas.width = W;
+        reflCanvas.height = H;
+        const rctx = reflCanvas.getContext('2d');
+
+        rctx.save();
+        rctx.beginPath();
+        rctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        rctx.clip();
+
+        if (skyLoaded && skyCanvas.width > 4) {
+            // Equirectangular JPG loaded: sample the middle horizontal band
+            // (the horizon region) and stretch it across the disc.
+            // The middle band of an equirect panorama is the least distorted
+            // part, so this reads as a believable environment reflection.
+            const bandHeight = skyCanvas.height * 0.5;      // middle 50% vertically
+            const bandY = (skyCanvas.height - bandHeight) / 2;
+
+            // Draw the band stretched across the whole disc area.
+            // The aspect distortion is hidden by the Fresnel mask and
+            // the fact that the disc is a circular crop anyway.
+            rctx.drawImage(
+                skyCanvas,
+                0, bandY, skyCanvas.width, bandHeight,
+                cx - radius, cy - radius, radius * 2, radius * 2
+            );
+        } else {
+            // Fallback: procedural sunset strip (already in skyCanvas).
+            const pattern = rctx.createPattern(skyCanvas, 'repeat');
+            if (pattern) {
+                rctx.fillStyle = pattern;
+                rctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+            }
+        }
+        rctx.restore();
+
+        // Fresnel rim mask — reflections appear at grazing angles.
+        rctx.globalCompositeOperation = 'destination-in';
+        const rimMask = rctx.createRadialGradient(
+            cx, cy, radius * (0.55 - smooth * 0.35),
+            cx, cy, radius
+        );
+        const rimMaxAlpha = 0.35 + smooth * 0.65;
+        rimMask.addColorStop(0.0, `rgba(0,0,0,0)`);
+        rimMask.addColorStop(0.55, `rgba(0,0,0,${rimMaxAlpha * 0.25})`);
+        rimMask.addColorStop(0.85, `rgba(0,0,0,${rimMaxAlpha * 0.75})`);
+        rimMask.addColorStop(1.0, `rgba(0,0,0,${rimMaxAlpha})`);
+        rctx.fillStyle = rimMask;
+        rctx.fillRect(0, 0, W, H);
+        rctx.globalCompositeOperation = 'source-over';
+
+        // Composite additively.
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = reflectionStrength;
+        ctx.drawImage(reflCanvas, 0, 0);
+        ctx.restore();
     }
 
     /* ============================================
@@ -789,7 +754,6 @@
     function updateVisibility() {
         const isPearlescent = currentMode === 'pearlescent';
         const isCustom = currentMode === 'custom';
-
         metalGroup.classList.toggle('hidden', !isCustom);
         smoothGroup.classList.toggle('hidden', !isCustom);
         pearlGroup.classList.toggle('hidden', !isCustom);
@@ -798,19 +762,14 @@
 
     function formatOutput(mode, h, s, b, metal, smooth, pearl, shift) {
         const base = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
-        if (mode === 'pearlescent') {
-            return `${base} Cs=${shift.toFixed(2)}`;
-        }
-        if (mode === 'custom') {
-            return `${base} M=${metal.toFixed(2)} Sm=${smooth.toFixed(2)} P=${pearl.toFixed(2)} Cs=${shift.toFixed(2)}`;
-        }
+        if (mode === 'pearlescent') return `${base} Cs=${shift.toFixed(2)}`;
+        if (mode === 'custom') return `${base} M=${metal.toFixed(2)} Sm=${smooth.toFixed(2)} P=${pearl.toFixed(2)} Cs=${shift.toFixed(2)}`;
         return base;
     }
 
     function drawCarbonWeave() {
         const tow = 5;
         const tileSize = tow * 4;
-
         const tileCanvas = document.createElement('canvas');
         tileCanvas.width = tileSize;
         tileCanvas.height = tileSize;
@@ -821,7 +780,6 @@
                 const phase = (col - row + 4) % 4;
                 const x = col * tow;
                 const y = row * tow;
-
                 if (phase === 0 || phase === 1) {
                     const g = tctx.createLinearGradient(x, y, x, y + tow);
                     g.addColorStop(0.0, 'rgba(0, 0, 0, 0.22)');
@@ -841,10 +799,8 @@
                 }
             }
         }
-
         const pattern = ctx.createPattern(tileCanvas, 'repeat');
         if (!pattern) return;
-
         ctx.save();
         ctx.fillStyle = pattern;
         ctx.fillRect(0, 0, W, H);
@@ -921,10 +877,8 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        if (carbon) {
-            drawCarbonWeave();
-        }
-        
+        if (carbon) drawCarbonWeave();
+
         if (pearl > 0.01) {
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
             const pa = pearl * 0.65;
@@ -936,7 +890,6 @@
             const speckX = cx + radius * 0.55;
             const speckY = cy + radius * 0.55;
             const speckRadius = radius * 0.25;
-
             const baseSpecGrad = ctx.createRadialGradient(
                 speckX, speckY, radius * 0.05,
                 speckX, speckY, speckRadius
@@ -948,6 +901,15 @@
         }
         ctx.restore();
 
+        // --- Environment reflection pass ---
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+        drawEnvironmentReflection(smooth, metal);
+        ctx.restore();
+
+        // --- Specular highlight ---
         const hlBase = hsvToRgb(h, s * 0.45, 1.0);
         const specColor = [
             Math.round(255 * (1 - metal * 0.65) + hlBase[0] * (metal * 0.65)),
@@ -956,12 +918,8 @@
         ];
         const [sr, sgRgb, sb] = specColor;
 
-        const specSize = chrome
-            ? radius * 0.22
-            : radius * (0.14 + smooth * 0.42);
-        const specIntensity = chrome
-            ? 1.0
-            : (0.45 + smooth * 0.45);
+        const specSize = chrome ? radius * 0.22 : radius * (0.14 + smooth * 0.42);
+        const specIntensity = chrome ? 1.0 : (0.45 + smooth * 0.45);
 
         offCtx.save();
         offCtx.beginPath();
@@ -990,11 +948,11 @@
         ctx.drawImage(offCanvas, 0, 0);
         ctx.restore();
 
+        // --- Rim darkening ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.clip();
-
         const rg = ctx.createRadialGradient(cx, cy, radius * 0.6, cx, cy, radius * 1.0);
         rg.addColorStop(0.0, `rgba(0,0,0,0)`);
         rg.addColorStop(0.7, `rgba(0,0,0,${0.05 + metal * 0.2})`);
@@ -1003,7 +961,6 @@
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.restore();
     }
 
@@ -1052,9 +1009,7 @@
         setTimeout(() => pasteInput.focus(), 50);
     }
 
-    function closeModal() {
-        pasteModal.classList.remove('open');
-    }
+    function closeModal() { pasteModal.classList.remove('open'); }
 
     function updateApplyState() {
         const parsed = parseColorInput(pasteInput.value);
@@ -1067,15 +1022,10 @@
 
     pasteToggle.addEventListener('click', openModal);
     modalClose.addEventListener('click', closeModal);
-
-    pasteModal.addEventListener('click', (e) => {
-        if (e.target === pasteModal) closeModal();
-    });
+    pasteModal.addEventListener('click', (e) => { if (e.target === pasteModal) closeModal(); });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && pasteModal.classList.contains('open')) {
-            closeModal();
-        }
+        if (e.key === 'Escape' && pasteModal.classList.contains('open')) closeModal();
     });
 
     pasteInput.addEventListener('input', () => {
@@ -1085,9 +1035,7 @@
     });
 
     pasteInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !modalApplyBtn.disabled) {
-            modalApplyBtn.click();
-        }
+        if (e.key === 'Enter' && !modalApplyBtn.disabled) modalApplyBtn.click();
     });
 
     modalPasteBtn.addEventListener('click', async () => {
@@ -1187,3 +1135,4 @@
 
 </body>
 </html>
+ 
