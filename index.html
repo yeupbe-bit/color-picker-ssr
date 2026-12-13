@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSR Paint Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #121218;
+            --panel-bg: #1a1a24;
+            --text-main: #e0e0e8;
+            --text-muted: #8a8a9a;
+            --accent: #5a5a7a;
+            --slider-track: #2a2a38;
+            --slider-thumb: #fff;
+            --shadow: rgba(0,0,0,0.8);
+            --ssr-text: #88ff88;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f0f0f5;
+            --panel-bg: #ffffff;
+            --text-main: #1a1a24;
+            --text-muted: #6a6a7a;
+            --accent: #a0a0b0;
+            --slider-track: #e0e0e8;
+            --slider-thumb: #808080;
+            --shadow: rgba(0,0,0,0.1);
+            --ssr-text: #228822;
+        }
+
+        * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
+        
+        body {
+            background: var(--bg-color); margin: 0; padding: 20px;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: var(--panel-bg); border-radius: 24px; padding: 32px;
+            box-shadow: 0 20px 40px var(--shadow);
+            width: 100%; max-width: 900px;
+            display: flex; flex-direction: column; gap: 24px;
+            transition: background 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .header {
+            display: flex; justify-content: flex-end; margin-bottom: -10px;
+        }
+
+        .theme-toggle {
+            background: var(--slider-track); border: none; cursor: pointer;
+            color: var(--text-main); padding: 10px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: color 0.2s, background 0.2s, transform 0.2s;
+        }
+        .theme-toggle:hover { background: var(--accent); transform: scale(1.05); }
+        .theme-toggle svg { width: 20px; height: 20px; }
+        
+        .main-content {
+            display: flex; gap: 40px; flex-wrap: wrap;
+            align-items: stretch; justify-content: center;
+        }
+
+        .preview-area {
+            flex: 1 1 300px; min-width: 0; 
+            min-height: 400px; max-width: 100%;
+            background: var(--bg-color); border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; padding: 20px;
+            overflow: hidden; transition: background 0.3s;
+        }
+
+        #paintCanvas {
+            max-width: 100%; max-height: 100%;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            box-shadow: 0 10px 40px var(--shadow);
+            display: block;
+            object-fit: contain;
+        }
+
+        .hsv-readout {
+            position: absolute; top: 20px; left: 20px;
+            background: var(--panel-bg); padding: 8px 16px; border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 0.85rem;
+            pointer-events: none; box-shadow: 0 4px 12px var(--shadow);
+            z-index: 10;
+        }
+
+        .controls {
+            flex: 1 1 300px; min-width: 0; max-width: 400px;
+            display: flex; flex-direction: column; gap: 16px;
+        }
+
+        .slider-group { display: flex; flex-direction: column; gap: 8px; }
+        
+        .slider-group label {
+            display: flex; justify-content: space-between; color: var(--text-muted);
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
+        }
+        
+        .slider-group label span.value-badge {
+            background: var(--slider-track); padding: 2px 8px; border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-main);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
+            background: var(--slider-track); outline: none;
+            transition: background 0.3s;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+            background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
+            cursor: pointer; transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
+        .sat-slider { background: linear-gradient(90deg, #808080, #ff0000) !important; }
+        .val-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
+        
+        .action-row { display: flex; gap: 12px; margin-top: 8px; }
+        
+        .btn {
+            flex: 1; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; border: none; transition: 0.2s;
+            background: var(--slider-track); color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn:hover { background: var(--accent); color: var(--bg-color); }
+
+        .output-row { display: flex; gap: 12px; margin-top: auto; }
+        
+        .ssr-box {
+            flex: 1; background: var(--bg-color); padding: 14px; border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ssr-text);
+            white-space: nowrap; overflow-x: auto;
+            display: flex; align-items: center;
+        }
+
+        .btn-copy {
+            background: var(--ssr-text); color: var(--bg-color);
+            padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            border: none; transition: 0.2s;
+        }
+        .btn-copy:hover { opacity: 0.8; }
+
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; align-items: center; }
+            .preview-area { width: 100%; min-height: 320px; padding: 10px; }
+            .controls { width: 100%; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="main-content">
+        <div class="preview-area">
+            <div class="hsv-readout" id="hsvReadout">H=0.000 S=0.000 V=0.000</div>
+            <canvas id="paintCanvas" width="600" height="600"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>HUE <span class="value-badge" id="hueVal">0.000</span></label>
+                <input type="range" id="hueSlider" min="0" max="1" step="0.001" value="0.0" class="hue-slider">
+            </div>
+            <div class="slider-group">
+                <label>SATURATION <span class="value-badge" id="satVal">0.000</span></label>
+                <input type="range" id="satSlider" min="0" max="1" step="0.001" value="0.0" class="sat-slider">
+            </div>
+            <div class="slider-group">
+                <label>VALUE <span class="value-badge" id="valVal">0.000</span></label>
+                <input type="range" id="valSlider" min="0" max="1" step="0.001" value="0.0" class="val-slider">
+            </div>
+            <div class="slider-group">
+                <label>METALLICNESS (M) <span class="value-badge" id="metalVal">0.0</span></label>
+                <input type="range" id="metalSlider" min="0" max="1" step="0.01" value="0.0">
+            </div>
+            <div class="slider-group">
+                <label>SMOOTHNESS (Sm) <span class="value-badge" id="smoothVal">0.0</span></label>
+                <input type="range" id="smoothSlider" min="0" max="1" step="0.01" value="0.0">
+            </div>
+            <div class="slider-group">
+                <label>PEARLESCENCE (P) <span class="value-badge" id="pearlVal">0.0</span></label>
+                <input type="range" id="pearlSlider" min="0" max="1" step="0.01" value="0.0">
+            </div>
+            <div class="slider-group">
+                <label>COLOR SHIFT (Cs) <span class="value-badge" id="shiftVal">0.0</span></label>
+                <input type="range" id="shiftSlider" min="0" max="1" step="0.01" value="0.0">
+            </div>
+            
+            <div class="action-row">
+                <button class="btn" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="output-row">
+                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=0.000 V=0 M=0 Sm=0 P=0 Cs=0</div>
+                <button class="btn-copy" id="copyBtn">Copy</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('paintCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 600, H = 600;
+    const cx = W / 2, cy = H / 2;
+    const radius = 280;
+
+    const hueSlider = document.getElementById('hueSlider');
+    const satSlider = document.getElementById('satSlider');
+    const valSlider = document.getElementById('valSlider');
+    const metalSlider = document.getElementById('metalSlider');
+    const smoothSlider = document.getElementById('smoothSlider');
+    const pearlSlider = document.getElementById('pearlSlider');
+    const shiftSlider = document.getElementById('shiftSlider');
+
+    const hueVal = document.getElementById('hueVal');
+    const satVal = document.getElementById('satVal');
+    const valVal = document.getElementById('valVal');
+    const metalVal = document.getElementById('metalVal');
+    const smoothVal = document.getElementById('smoothVal');
+    const pearlVal = document.getElementById('pearlVal');
+    const shiftVal = document.getElementById('shiftVal');
+
+    const hsvReadout = document.getElementById('hsvReadout');
+    const ssrOutput = document.getElementById('ssrOutput');
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function hsvToRgb(h, s, v) {
+        h = ((h % 1) + 1) % 1;
+        const i = Math.floor(h * 6);
+        const f = h * 6 - i;
+        const p = v * (1 - s);
+        const q = v * (1 - f * s);
+        const t = v * (1 - (1 - f) * s);
+        let r, g, b;
+        switch (i % 6) {
+            case 0: r = v; g = t; b = p; break;
+            case 1: r = q; g = v; b = p; break;
+            case 2: r = p; g = v; b = t; break;
+            case 3: r = p; g = q; b = v; break;
+            case 4: r = t; g = p; b = v; break;
+            case 5: r = v; g = p; b = q; break;
+        }
+        return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        const h = parseFloat(hueSlider.value);
+        const s = parseFloat(satSlider.value);
+        const v = parseFloat(valSlider.value);
+        const metal = parseFloat(metalSlider.value);
+        const smooth = parseFloat(smoothSlider.value);
+        const pearl = parseFloat(pearlSlider.value);
+        const shift = parseFloat(shiftSlider.value);
+
+        hueVal.textContent = h.toFixed(3);
+        satVal.textContent = s.toFixed(3);
+        valVal.textContent = v.toFixed(3);
+        metalVal.textContent = metal.toFixed(1);
+        smoothVal.textContent = smooth.toFixed(1);
+        pearlVal.textContent = pearl.toFixed(1);
+        shiftVal.textContent = shift.toFixed(1);
+
+        hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} V=${v.toFixed(3)}`;
+
+        let vStr = v.toFixed(3);
+        if (vStr.endsWith('.000')) vStr = vStr.slice(0, -4);
+        else if (vStr.endsWith('0')) vStr = vStr.slice(0, -1);
+
+        ssrOutput.textContent = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} V=${vStr} M=${Math.round(metal)} Sm=${Math.round(smooth)} P=${Math.round(pearl)} Cs=${Math.round(shift)}`;
+
+        const baseColor = hsvToRgb(h, s, v);
+        
+        const pearlTargetOffset = 0.15; 
+        const shiftRotation = shift * 0.75; 
+        
+        const pearlHue = ((h + pearlTargetOffset + shiftRotation) % 1 + 1) % 1;
+        const pearlColor = hsvToRgb(pearlHue, Math.min(s * 0.85 + 0.1, 1.0), Math.min(v * 1.05, 1.0));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#000';
+        ctx.fill();
+        ctx.clip();
+
+        const lx = cx - radius * 0.4;
+        const ly = cy - radius * 0.4;
+
+        const grad = ctx.createRadialGradient(lx, ly, radius * 0.05, cx + radius * 0.2, cy + radius * 0.2, radius * 1.2);
+
+        const veryDark = baseColor.map(c => Math.max(0, Math.round(c - (c * metal * 0.9))));
+        const dark = baseColor.map(c => Math.max(0, Math.round(c - (c * metal * 0.5))));
+        const mid = baseColor.map(c => Math.min(255, Math.round(c + (255 - c) * (metal * 0.1))));
+        const bright = baseColor.map(c => Math.min(255, Math.round(c + (255 - c) * (metal * 0.8))));
+
+        grad.addColorStop(0.0, `rgb(${bright.join(',')})`);
+        grad.addColorStop(0.15, `rgb(${mid.join(',')})`);
+        grad.addColorStop(0.5, `rgb(${baseColor.join(',')})`);
+        grad.addColorStop(0.85, `rgb(${dark.join(',')})`);
+        grad.addColorStop(1.0, `rgb(${veryDark.join(',')})`);
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (pearl > 0.01) {
+            // Pearl layer covers the entire sphere
+            const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+            const pa = pearl * 0.98; 
+            pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa})`);
+            pearlGrad.addColorStop(1.0, `rgba(${pearlColor.join(',')},${pa})`); 
+            ctx.fillStyle = pearlGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Original simple speck at bottom right
+            const speckX = cx + radius * 0.55;
+            const speckY = cy + radius * 0.55;
+            const speckRadius = radius * 0.25; // Size from before
+            
+            const baseSpecGrad = ctx.createRadialGradient(speckX, speckY, radius * 0.05, speckX, speckY, speckRadius);
+            baseSpecGrad.addColorStop(0.0, `rgba(${baseColor.join(',')},${pearl * 0.35})`); // Same transparency as before
+            baseSpecGrad.addColorStop(1.0, `rgba(${baseColor.join(',')},0)`);
+            ctx.fillStyle = baseSpecGrad;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        const specSize = radius * (0.1 + smooth * 0.6);
+        const specIntensity = 0.1 + metal * 0.8 + smooth * 0.4;
+
+        const sg = ctx.createRadialGradient(lx, ly, radius * 0.02, lx, ly, specSize);
+        sg.addColorStop(0.0, `rgba(255,255,255,${Math.min(1, specIntensity)})`);
+        sg.addColorStop(0.3, `rgba(255,255,255,${Math.min(0.8, specIntensity * 0.7)})`);
+        sg.addColorStop(1.0, `rgba(255,255,255,0)`);
+
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rg = ctx.createRadialGradient(cx, cy, radius * 0.6, cx, cy, radius * 1.0);
+        rg.addColorStop(0.0, 'rgba(0,0,0,0)');
+        rg.addColorStop(0.7, `rgba(0,0,0,${0.05 + metal * 0.3})`);
+        rg.addColorStop(1.0, `rgba(0,0,0,${0.3 + metal * 0.6})`);
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    [hueSlider, satSlider, valSlider, metalSlider, smoothSlider, pearlSlider, shiftSlider].forEach(s => {
+        s.addEventListener('input', draw);
+    });
+
+    resetBtn.addEventListener('click', () => {
+        hueSlider.value = 0.0;
+        satSlider.value = 0.0;
+        valSlider.value = 0.0;
+        metalSlider.value = 0.0;
+        smoothSlider.value = 0.0;
+        pearlSlider.value = 0.0;
+        shiftSlider.value = 0.0;
+        draw();
+    });
+
+    copyBtn.addEventListener('click', () => {
+        const text = ssrOutput.textContent;
+        const done = () => {
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fb(text, done));
+        } else {
+            fb(text, done);
+        }
+    });
+
+    function fb(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); cb(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    const sunIcon = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+    const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+
+    themeToggle.addEventListener('click', () => {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeIcon.innerHTML = isDark ? sunIcon : moonIcon;
+        draw();
+    });
+
+    draw();
+</script>
+
+</body>
+</html>
