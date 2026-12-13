@@ -90,6 +90,7 @@
         body {
             background: var(--bg-color); margin: 0; padding: 20px;
             min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
             transition: background 0.3s, color 0.3s;
             color: var(--text-main);
             overflow-x: hidden;
@@ -262,9 +263,6 @@
         .btn-copy:hover { opacity: 0.8; }
         .btn-copy:active { transform: scale(0.97); }
 
-        /* ============================================
-           MODAL — solid dark overlay, no blur
-        ============================================ */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -435,6 +433,26 @@
             margin-top: -8px;
         }
 
+        .github-link {
+            margin-top: 16px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+            letter-spacing: 0.2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .github-link:hover {
+            color: var(--text-main);
+        }
+        .github-link svg {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+        }
+
         @media (max-width: 768px) {
             .main-content { flex-direction: column; align-items: center; }
             .preview-area { width: 100%; min-height: 320px; padding: 10px; }
@@ -521,9 +539,14 @@
     </div>
 </div>
 
-<!-- ============================================
-     PASTE COLOR MODAL
-============================================ -->
+<a class="github-link" href="https://github.com/yeupbe-bit/color-picker-ssr" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back to GitHub
+</a>
+
 <div class="modal-backdrop" id="pasteModal">
     <div class="modal">
         <div class="modal-header">
@@ -610,7 +633,6 @@
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
 
-    // Modal
     const pasteToggle = document.getElementById('pasteToggle');
     const pasteModal = document.getElementById('pasteModal');
     const modalClose = document.getElementById('modalClose');
@@ -618,10 +640,6 @@
     const pasteError = document.getElementById('pasteError');
     const modalPasteBtn = document.getElementById('modalPasteBtn');
     const modalApplyBtn = document.getElementById('modalApplyBtn');
-
-    /* ============================================
-       COLOR CONVERSION HELPERS
-    ============================================ */
 
     function hsvToRgb(h, s, v) {
         h = ((h % 1) + 1) % 1;
@@ -683,7 +701,7 @@
         }
         return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
     }
-    
+
     function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 
     function parseColorInput(str) {
@@ -691,7 +709,6 @@
         const s = str.trim();
         if (!s) return null;
 
-        // SSR-Paint
         if (/SSR-Paint/i.test(s) || /H\s*=/.test(s)) {
             const hMatch = s.match(/H\s*=\s*([\d.]+)/i);
             const sMatch = s.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
@@ -715,7 +732,6 @@
             return result;
         }
 
-        // HEX
         const hexMatch = s.match(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
         if (hexMatch) {
             let hex = hexMatch[1];
@@ -729,7 +745,6 @@
             return { type: 'rgb', h, s: sv, b: v, r, g, b };
         }
 
-        // RGB / RGBA
         const rgbMatch = s.match(/^rgba?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)/i);
         if (rgbMatch) {
             const r = clamp01(parseFloat(rgbMatch[1]) / 255) * 255;
@@ -739,7 +754,6 @@
             return { type: 'rgb', h, s: sv, b: v, r: Math.round(r), g: Math.round(g), b: Math.round(b) };
         }
 
-        // HSL / HSLA
         const hslMatch = s.match(/^hsla?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
         if (hslMatch) {
             const h = clamp01(parseFloat(hslMatch[1]) / 360);
@@ -750,7 +764,6 @@
             return { type: 'hsl', h: hh, s: sv, b: v, r, g, b };
         }
 
-        // HSV / HSB
         const hsvMatch = s.match(/^hs[vb]\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
         if (hsvMatch) {
             const h = clamp01(parseFloat(hsvMatch[1]) / 360);
@@ -761,10 +774,6 @@
 
         return null;
     }
-
-    /* ============================================
-       RENDER LOGIC
-    ============================================ */
 
     function getRenderParams(h, s, b, customMetal, customSmooth, customPearl, customShift) {
         switch (currentMode) {
@@ -870,7 +879,7 @@
         smoothVal.textContent = rawSmooth.toFixed(2);
         pearlVal.textContent = rawPearl.toFixed(2);
         shiftVal.textContent = rawShift.toFixed(2);
-
+        
         hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
         ssrOutput.textContent = formatOutput(currentMode, h, s, b, rawMetal, rawSmooth, rawPearl, rawShift);
 
@@ -1007,10 +1016,6 @@
         ctx.restore();
     }
 
-    /* ============================================
-       APPLY PARSED COLOR
-    ============================================ */
-
     function applyParsedColor(parsed) {
         if (!parsed) return false;
 
@@ -1038,10 +1043,6 @@
         draw();
         return true;
     }
-
-    /* ============================================
-       MODAL LOGIC
-    ============================================ */
 
     function openModal() {
         pasteModal.classList.add('open');
@@ -1117,10 +1118,6 @@
         applyParsedColor(parsed);
         closeModal();
     });
-
-    /* ============================================
-       EVENT WIRING
-    ============================================ */
 
     presetButtons.forEach(btn => {
         btn.addEventListener('click', () => {
