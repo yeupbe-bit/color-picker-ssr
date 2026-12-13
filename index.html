@@ -18,6 +18,10 @@
             --slider-thumb: #fff;
             --shadow: rgba(0,0,0,0.8);
             --ssr-text: #88ff88;
+            --modal-bg: #1a1a24;
+            --modal-backdrop: rgba(0,0,0,0.75);
+            --input-bg: #121218;
+            --readout-bg: rgba(26, 26, 36, 0.55);
         }
 
         [data-theme="light"] {
@@ -30,16 +34,66 @@
             --slider-thumb: #808080;
             --shadow: rgba(0,0,0,0.1);
             --ssr-text: #228822;
+            --modal-bg: #ffffff;
+            --modal-backdrop: rgba(0,0,0,0.4);
+            --input-bg: #f0f0f5;
+            --readout-bg: rgba(255, 255, 255, 0.55);
         }
 
-        * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
-        
+        * {
+            box-sizing: border-box;
+            font-family: 'Outfit', system-ui, sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        button,
+        input,
+        canvas,
+        .card,
+        .preview-area,
+        .controls,
+        .slider-group,
+        .preset-group,
+        .action-row,
+        .output-row,
+        .header,
+        .site-title,
+        .hsv-readout {
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:focus,
+        input:focus,
+        canvas:focus,
+        button:focus-visible,
+        input:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
+        button::-moz-focus-inner {
+            border: 0;
+            padding: 0;
+        }
+
+        input[type=range]::-moz-range-track,
+        input[type=range]::-moz-range-thumb {
+            outline: none;
+        }
+
         body {
             background: var(--bg-color); margin: 0; padding: 20px;
             min-height: 100vh; display: flex; align-items: center; justify-content: center;
             transition: background 0.3s, color 0.3s;
             color: var(--text-main);
             overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .card {
@@ -63,27 +117,36 @@
             color: var(--text-muted);
         }
 
-        .theme-toggle {
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .icon-btn {
             background: var(--slider-track); border: none; cursor: pointer;
             color: var(--text-main); padding: 10px;
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
             transition: color 0.2s, background 0.2s, transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
-        .theme-toggle:hover { background: var(--accent); transform: scale(1.05); }
-        .theme-toggle svg { width: 20px; height: 20px; }
-        
+        .icon-btn:hover { background: var(--accent); transform: scale(1.05); }
+        .icon-btn:active { transform: scale(0.97); }
+        .icon-btn svg { width: 20px; height: 20px; }
+
         .main-content {
             display: flex; gap: 40px; flex-wrap: wrap;
             align-items: stretch; justify-content: center;
         }
 
         .preview-area {
-            flex: 1 1 300px; min-width: 0; 
+            flex: 1 1 300px; min-width: 0;
             min-height: 400px; max-width: 100%;
             background: var(--bg-color); border-radius: 16px;
             display: flex; align-items: center; justify-content: center;
             position: relative; padding: 20px;
             overflow: hidden; transition: background 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
 
         #paintCanvas {
@@ -93,13 +156,18 @@
             box-shadow: 0 10px 40px var(--shadow);
             display: block;
             object-fit: contain;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .hsv-readout {
             position: absolute; top: 20px; left: 20px;
-            background: var(--panel-bg); padding: 8px 16px; border-radius: 8px;
-            font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 0.85rem;
-            pointer-events: none; box-shadow: 0 4px 12px var(--shadow);
+            background: var(--readout-bg);
+            padding: 8px 16px; border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+            box-shadow: 0 4px 12px var(--shadow);
             z-index: 10;
         }
 
@@ -116,23 +184,25 @@
             padding: 8px 12px; border-radius: 10px; border: none; cursor: pointer;
             background: var(--slider-track); color: var(--text-muted);
             font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.4px; transition: 0.2s;
+            letter-spacing: 0.4px; transition: background 0.2s, color 0.2s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
         }
         .preset-btn:hover {
             background: var(--accent); color: var(--bg-color);
         }
+        .preset-btn:active { transform: scale(0.97); }
         .preset-btn.active {
             background: var(--ssr-text); color: var(--bg-color);
         }
 
         .slider-group { display: flex; flex-direction: column; gap: 8px; }
         .slider-group.hidden { display: none; }
-        
+
         .slider-group label {
             display: flex; justify-content: space-between; color: var(--text-muted);
             font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
         }
-        
+
         .slider-group label span.value-badge {
             background: var(--slider-track); padding: 2px 8px; border-radius: 6px;
             font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-main);
@@ -142,30 +212,40 @@
             -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
             background: var(--slider-track); outline: none;
             transition: background 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
             background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
             cursor: pointer; transition: transform 0.1s;
+            border: none;
         }
         input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
-        
+        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+        input[type=range]::-moz-range-thumb {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
+            cursor: pointer; border: none;
+        }
+
         .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
         .sat-slider { background: linear-gradient(90deg, #808080, #ff0000) !important; }
         .bri-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
-        
+
         .action-row { display: flex; gap: 12px; margin-top: 8px; }
-        
+
         .btn {
             flex: 1; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
-            cursor: pointer; border: none; transition: 0.2s;
+            cursor: pointer; border: none; transition: background 0.2s, color 0.2s, transform 0.1s;
             background: var(--slider-track); color: var(--text-main);
             display: flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent;
         }
         .btn:hover { background: var(--accent); color: var(--bg-color); }
+        .btn:active { transform: scale(0.98); }
 
         .output-row { display: flex; gap: 12px; margin-top: auto; }
-        
+
         .ssr-box {
             flex: 1; background: var(--bg-color); padding: 14px; border-radius: 12px;
             font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ssr-text);
@@ -176,14 +256,190 @@
         .btn-copy {
             background: var(--ssr-text); color: var(--bg-color);
             padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer;
-            border: none; transition: 0.2s;
+            border: none; transition: opacity 0.2s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
         }
         .btn-copy:hover { opacity: 0.8; }
+        .btn-copy:active { transform: scale(0.97); }
+
+        /* ============================================
+           MODAL — solid dark overlay, no blur
+        ============================================ */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-backdrop);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .modal-backdrop.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: var(--modal-bg);
+            border-radius: 20px;
+            padding: 28px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            transform: translateY(10px);
+            transition: transform 0.2s;
+        }
+        .modal-backdrop.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .modal-close {
+            background: var(--slider-track);
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+        .modal-close:hover { background: var(--accent); color: var(--bg-color); }
+        .modal-close svg { width: 18px; height: 18px; }
+
+        .modal-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .code-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--bg-color);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .code-list div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .code-list span:first-child {
+            color: var(--text-main);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .code-list span:last-child {
+            color: var(--ssr-text);
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .modal-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .modal-input:focus {
+            border-color: var(--accent);
+        }
+        .modal-input.invalid {
+            border-color: #ff4444;
+        }
+        .modal-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s, color 0.2s, transform 0.1s, opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .modal-btn:active { transform: scale(0.98); }
+        .modal-btn svg { width: 16px; height: 16px; }
+
+        .modal-btn.secondary {
+            background: var(--slider-track);
+            color: var(--text-main);
+        }
+        .modal-btn.secondary:hover {
+            background: var(--accent);
+            color: var(--bg-color);
+        }
+
+        .modal-btn.primary {
+            background: var(--ssr-text);
+            color: var(--bg-color);
+        }
+        .modal-btn.primary:hover { opacity: 0.85; }
+        .modal-btn.primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .modal-error {
+            font-size: 0.8rem;
+            color: #ff6666;
+            min-height: 1.1em;
+            margin-top: -8px;
+        }
 
         @media (max-width: 768px) {
             .main-content { flex-direction: column; align-items: center; }
             .preview-area { width: 100%; min-height: 320px; padding: 10px; }
             .controls { width: 100%; max-width: 100%; }
+            .modal { padding: 22px; }
         }
     </style>
 </head>
@@ -192,11 +448,19 @@
 <div class="card">
     <div class="header">
         <span class="site-title">SSR Paint Studio</span>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
-            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-        </button>
+        <div class="header-actions">
+            <button class="icon-btn" id="pasteToggle" aria-label="Paste Color Code" title="Paste a color code">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
+            <button class="icon-btn" id="themeToggle" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
+                <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
     </div>
 
     <div class="main-content">
@@ -244,7 +508,7 @@
                 <label>COLOR SHIFT (Cs) <span class="value-badge" id="shiftVal">0.00</span></label>
                 <input type="range" id="shiftSlider" min="0" max="1" step="0.01" value="0.0">
             </div>
-            
+
             <div class="action-row">
                 <button type="button" class="btn" id="resetBtn">Reset</button>
             </div>
@@ -253,6 +517,51 @@
                 <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=1.000 B=1.000</div>
                 <button type="button" class="btn-copy" id="copyBtn">Copy</button>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================
+     PASTE COLOR MODAL
+============================================ -->
+<div class="modal-backdrop" id="pasteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Paste Color Code</span>
+            <button class="modal-close" id="modalClose" aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-desc">
+            Paste any of the supported color formats below. The color and material sliders will update automatically.
+        </div>
+
+        <div class="code-list">
+            <div><span>HEX</span><span>#ff0000 · ff0000 · #f00</span></div>
+            <div><span>RGB / RGBA</span><span>rgb(255, 0, 0) · rgba(255,0,0,0.5)</span></div>
+            <div><span>HSL / HSLA</span><span>hsl(0, 100%, 50%)</span></div>
+            <div><span>HSV / HSB</span><span>hsv(0, 100%, 100%)</span></div>
+            <div><span>SSR-Paint</span><span>SSR-Paint H=0.000 S=1.000 B=1.000</span></div>
+            <div><span>SSR + Materials</span><span>… M=0.40 Sm=0.70 P=0.75 Cs=0.30</span></div>
+        </div>
+
+        <input type="text" class="modal-input" id="pasteInput" placeholder="Paste your color code here…" spellcheck="false" autocomplete="off">
+
+        <div class="modal-error" id="pasteError"></div>
+
+        <div class="modal-actions">
+            <button class="modal-btn secondary" id="modalPasteBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Paste
+            </button>
+            <button class="modal-btn primary" id="modalApplyBtn" disabled>Apply</button>
         </div>
     </div>
 </div>
@@ -301,6 +610,19 @@
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
 
+    // Modal
+    const pasteToggle = document.getElementById('pasteToggle');
+    const pasteModal = document.getElementById('pasteModal');
+    const modalClose = document.getElementById('modalClose');
+    const pasteInput = document.getElementById('pasteInput');
+    const pasteError = document.getElementById('pasteError');
+    const modalPasteBtn = document.getElementById('modalPasteBtn');
+    const modalApplyBtn = document.getElementById('modalApplyBtn');
+
+    /* ============================================
+       COLOR CONVERSION HELPERS
+    ============================================ */
+
     function hsvToRgb(h, s, v) {
         h = ((h % 1) + 1) % 1;
         const i = Math.floor(h * 6);
@@ -319,6 +641,130 @@
         }
         return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
     }
+
+    function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+        if (d !== 0) {
+            switch (max) {
+                case r: h = ((g - b) / d) % 6; break;
+                case g: h = (b - r) / d + 2; break;
+                case b: h = (r - g) / d + 4; break;
+            }
+            h /= 6;
+            if (h < 0) h += 1;
+        }
+        return [h, s, v];
+    }
+
+    function hslToRgb(h, s, l) {
+        h = ((h % 1) + 1) % 1;
+        let r, g, b;
+        if (s === 0) {
+            r = g = b = l;
+        } else {
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1/6) return p + (q - p) * 6 * t;
+                if (t < 1/2) return q;
+                if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                return p;
+            };
+            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+            const p = 2 * l - q;
+            r = hue2rgb(p, q, h + 1/3);
+            g = hue2rgb(p, q, h);
+            b = hue2rgb(p, q, h - 1/3);
+        }
+        return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+    
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+    function parseColorInput(str) {
+        if (!str) return null;
+        const s = str.trim();
+        if (!s) return null;
+
+        // SSR-Paint
+        if (/SSR-Paint/i.test(s) || /H\s*=/.test(s)) {
+            const hMatch = s.match(/H\s*=\s*([\d.]+)/i);
+            const sMatch = s.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
+            const bMatch = s.match(/B\s*=\s*([\d.]+)/i);
+            if (!hMatch || !sMatch || !bMatch) return null;
+            const result = {
+                type: 'ssr',
+                h: clamp01(parseFloat(hMatch[1])),
+                s: clamp01(parseFloat(sMatch[1])),
+                b: clamp01(parseFloat(bMatch[1])),
+                metal: null, smooth: null, pearl: null, shift: null
+            };
+            const mMatch = s.match(/M\s*=\s*([\d.]+)/i);
+            const smMatch = s.match(/Sm\s*=\s*([\d.]+)/i);
+            const pMatch = s.match(/P\s*=\s*([\d.]+)/i);
+            const csMatch = s.match(/Cs\s*=\s*([\d.]+)/i);
+            if (mMatch) result.metal = clamp01(parseFloat(mMatch[1]));
+            if (smMatch) result.smooth = clamp01(parseFloat(smMatch[1]));
+            if (pMatch) result.pearl = clamp01(parseFloat(pMatch[1]));
+            if (csMatch) result.shift = clamp01(parseFloat(csMatch[1]));
+            return result;
+        }
+
+        // HEX
+        const hexMatch = s.match(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+        if (hexMatch) {
+            let hex = hexMatch[1];
+            if (hex.length === 3) {
+                hex = hex.split('').map(c => c + c).join('');
+            }
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            const [h, sv, v] = rgbToHsv(r, g, b);
+            return { type: 'rgb', h, s: sv, b: v, r, g, b };
+        }
+
+        // RGB / RGBA
+        const rgbMatch = s.match(/^rgba?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)/i);
+        if (rgbMatch) {
+            const r = clamp01(parseFloat(rgbMatch[1]) / 255) * 255;
+            const g = clamp01(parseFloat(rgbMatch[2]) / 255) * 255;
+            const b = clamp01(parseFloat(rgbMatch[3]) / 255) * 255;
+            const [h, sv, v] = rgbToHsv(Math.round(r), Math.round(g), Math.round(b));
+            return { type: 'rgb', h, s: sv, b: v, r: Math.round(r), g: Math.round(g), b: Math.round(b) };
+        }
+
+        // HSL / HSLA
+        const hslMatch = s.match(/^hsla?\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
+        if (hslMatch) {
+            const h = clamp01(parseFloat(hslMatch[1]) / 360);
+            const sl = clamp01(parseFloat(hslMatch[2]) / 100);
+            const l = clamp01(parseFloat(hslMatch[3]) / 100);
+            const [r, g, b] = hslToRgb(h, sl, l);
+            const [hh, sv, v] = rgbToHsv(r, g, b);
+            return { type: 'hsl', h: hh, s: sv, b: v, r, g, b };
+        }
+
+        // HSV / HSB
+        const hsvMatch = s.match(/^hs[vb]\s*\(\s*([\d.]+)\s*[, ]\s*([\d.]+)%?\s*[, ]\s*([\d.]+)%?/i);
+        if (hsvMatch) {
+            const h = clamp01(parseFloat(hsvMatch[1]) / 360);
+            const sv = clamp01(parseFloat(hsvMatch[2]) / 100);
+            const v = clamp01(parseFloat(hsvMatch[3]) / 100);
+            return { type: 'hsv', h, s: sv, b: v };
+        }
+
+        return null;
+    }
+
+    /* ============================================
+       RENDER LOGIC
+    ============================================ */
 
     function getRenderParams(h, s, b, customMetal, customSmooth, customPearl, customShift) {
         switch (currentMode) {
@@ -361,7 +807,7 @@
         return base;
     }
 
-    function drawCarbonWeave(h, s, b) {
+    function drawCarbonWeave() {
         const tow = 5;
         const tileSize = tow * 4;
 
@@ -461,7 +907,7 @@
             cx + radius * 0.2, cy + radius * 0.2, radius * 1.2
         );
 
-                const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
+        const veryDark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.3 + metal * 0.6)))));
         const dark = vividColor.map(c => Math.max(0, Math.round(c * (1 - (0.1 + metal * 0.3)))));
         const bright = vividColor.map(c => Math.min(255, Math.round(c + (255 - c) * (0.1 + metal * 0.4))));
         const mid = vividColor.map((c, idx) => Math.round(c + (bright[idx] - c) * 0.45));
@@ -476,9 +922,9 @@
         ctx.fillRect(0, 0, W, H);
 
         if (carbon) {
-            drawCarbonWeave(h, s, b);
+            drawCarbonWeave();
         }
-
+        
         if (pearl > 0.01) {
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
             const pa = pearl * 0.65;
@@ -560,6 +1006,121 @@
 
         ctx.restore();
     }
+
+    /* ============================================
+       APPLY PARSED COLOR
+    ============================================ */
+
+    function applyParsedColor(parsed) {
+        if (!parsed) return false;
+
+        hueSlider.value = parsed.h;
+        satSlider.value = parsed.s;
+        briSlider.value = parsed.b;
+
+        const hasMaterial = parsed.metal !== null || parsed.smooth !== null ||
+                            parsed.pearl !== null || parsed.shift !== null;
+
+        if (hasMaterial) {
+            currentMode = 'custom';
+            presetButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === 'custom'));
+            if (parsed.metal !== null) metalSlider.value = parsed.metal;
+            if (parsed.smooth !== null) smoothSlider.value = parsed.smooth;
+            if (parsed.pearl !== null) pearlSlider.value = parsed.pearl;
+            if (parsed.shift !== null) shiftSlider.value = parsed.shift;
+            updateVisibility();
+        } else if (parsed.type === 'ssr') {
+            currentMode = 'solid';
+            presetButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === 'solid'));
+            updateVisibility();
+        }
+
+        draw();
+        return true;
+    }
+
+    /* ============================================
+       MODAL LOGIC
+    ============================================ */
+
+    function openModal() {
+        pasteModal.classList.add('open');
+        pasteInput.value = '';
+        pasteError.textContent = '';
+        pasteInput.classList.remove('invalid');
+        modalApplyBtn.disabled = true;
+        setTimeout(() => pasteInput.focus(), 50);
+    }
+
+    function closeModal() {
+        pasteModal.classList.remove('open');
+    }
+
+    function updateApplyState() {
+        const parsed = parseColorInput(pasteInput.value);
+        modalApplyBtn.disabled = !parsed;
+        if (parsed) {
+            pasteInput.classList.remove('invalid');
+            pasteError.textContent = '';
+        }
+    }
+
+    pasteToggle.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+
+    pasteModal.addEventListener('click', (e) => {
+        if (e.target === pasteModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pasteModal.classList.contains('open')) {
+            closeModal();
+        }
+    });
+
+    pasteInput.addEventListener('input', () => {
+        pasteInput.classList.remove('invalid');
+        pasteError.textContent = '';
+        updateApplyState();
+    });
+
+    pasteInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !modalApplyBtn.disabled) {
+            modalApplyBtn.click();
+        }
+    });
+
+    modalPasteBtn.addEventListener('click', async () => {
+        try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+                const text = await navigator.clipboard.readText();
+                pasteInput.value = text;
+                updateApplyState();
+                pasteInput.focus();
+            } else {
+                pasteInput.focus();
+                pasteError.textContent = 'Clipboard access not available — use Ctrl+V / Cmd+V.';
+            }
+        } catch (err) {
+            pasteInput.focus();
+            pasteError.textContent = 'Clipboard blocked — press Ctrl+V / Cmd+V to paste.';
+        }
+    });
+
+    modalApplyBtn.addEventListener('click', () => {
+        const parsed = parseColorInput(pasteInput.value);
+        if (!parsed) {
+            pasteInput.classList.add('invalid');
+            pasteError.textContent = 'Unrecognized color format.';
+            return;
+        }
+        applyParsedColor(parsed);
+        closeModal();
+    });
+
+    /* ============================================
+       EVENT WIRING
+    ============================================ */
 
     presetButtons.forEach(btn => {
         btn.addEventListener('click', () => {
