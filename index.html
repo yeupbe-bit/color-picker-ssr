@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,416 +8,455 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-color: #121218;
-            --panel-bg: #1a1a24;
-            --text-main: #e0e0e8;
-            --text-muted: #8a8a9a;
-            --accent: #5a5a7a;
-            --slider-track: #2a2a38;
-            --slider-thumb: #fff;
-            --shadow: rgba(0,0,0,0.8);
-            --ssr-text: #88ff88;
-            --modal-bg: #1a1a24;
-            --modal-backdrop: rgba(0,0,0,0.75);
-            --input-bg: #121218;
-            --readout-bg: rgba(26, 26, 36, 0.55);
-            --menu-bg: #1a1a24;
-            --menu-item-hover: #2a2a38;
-        }
-
-        [data-theme="light"] {
-            --bg-color: #f0f0f5;
-            --panel-bg: #ffffff;
-            --text-main: #1a1a24;
-            --text-muted: #6a6a7a;
-            --accent: #a0a0b0;
-            --slider-track: #e0e0e8;
-            --slider-thumb: #808080;
-            --shadow: rgba(0,0,0,0.1);
-            --ssr-text: #228822;
-            --modal-bg: #ffffff;
-            --modal-backdrop: rgba(0,0,0,0.4);
-            --input-bg: #f0f0f5;
-            --readout-bg: rgba(255, 255, 255, 0.55);
-            --menu-bg: #ffffff;
-            --menu-item-hover: #f0f0f5;
-        }
-
-        * {
-            box-sizing: border-box;
-            font-family: 'Outfit', system-ui, sans-serif;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
-        }
-
-        button, input, canvas, .card, .preview-area, .controls,
-        .slider-group, .preset-group, .action-row, .output-row,
-        .header, .site-title, .hsv-readout, .menu-dropdown, .menu-item, .ref-option {
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button:focus, input:focus, canvas:focus,
-        button:focus-visible, input:focus-visible {
-            outline: none;
-            box-shadow: none;
-        }
-
-        button::-moz-focus-inner { border: 0; padding: 0; }
-
-        input[type=range]::-moz-range-track,
-        input[type=range]::-moz-range-thumb { outline: none; }
-
-        body {
-            background: var(--bg-color); margin: 0; padding: 20px;
-            min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            flex-direction: column;
-            transition: background 0.3s, color 0.3s;
-            color: var(--text-main);
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .card {
-            background: var(--panel-bg); border-radius: 24px; padding: 32px;
-            box-shadow: 0 20px 40px var(--shadow);
-            width: 100%; max-width: 900px;
-            display: flex; flex-direction: column; gap: 24px;
-            transition: background 0.3s, box-shadow 0.3s;
-            position: relative;
-            z-index: 10;
-        }
-
-        .header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: -10px;
-            position: relative;
-        }
-
-        .site-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            color: var(--text-muted);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .icon-btn {
-            background: var(--slider-track); border: none; cursor: pointer;
-            color: var(--text-main); padding: 10px;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            transition: color 0.2s, background 0.2s, transform 0.2s;
-            position: relative;
-        }
-        .icon-btn:hover { background: var(--accent); transform: scale(1.05); }
-        .icon-btn:active { transform: scale(0.97); }
-        .icon-btn svg { width: 20px; height: 20px; }
-
-        /* Menu Dropdown */
-        .menu-container { position: relative; }
-        .menu-dropdown {
-            position: absolute; top: calc(100% + 8px); right: 0;
-            background: var(--menu-bg);
-            border-radius: 14px;
-            box-shadow: 0 10px 30px var(--shadow);
-            width: 260px;
-            display: none;
-            flex-direction: column;
-            padding: 8px;
-            z-index: 100;
-            transform: translateY(-10px);
-            opacity: 0;
-            transition: transform 0.2s, opacity 0.2s;
-        }
-        .menu-dropdown.open {
-            display: flex;
-            transform: translateY(0);
-            opacity: 1;
-        }
-        .menu-item {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            color: var(--text-main);
-            font-size: 0.85rem;
-            transition: background 0.15s;
-            text-align: left;
-            background: none;
-            border: none;
-            width: 100%;
-        }
-        .menu-item:hover { background: var(--menu-item-hover); }
-        .menu-item svg { width: 16px; height: 16px; color: var(--text-muted); }
-        .menu-label { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+    :root {
+        --bg-color: #0b1116;
+        --panel-bg: #16222d;
+        --text-main: #ffffff;
+        --text-muted: #8fa5b5;
+        --accent: #36D794;
+        --slider-track: #0e171e;
+        --slider-thumb: #ffffff;
+        --shadow: rgba(0, 0, 0, 0.7);
+        --ssr-text: #36D794;
+        --modal-bg: #16222d;
+        --modal-backdrop: rgba(0, 0, 0, 0.85);
+        --input-bg: #0b1116;
+        --readout-bg: rgba(14, 23, 30, 0.85);
+        --menu-bg: #16222d;
+        --menu-item-hover: #1f2f3e;
         
-        .menu-section-title {
-            padding: 8px 12px; font-size: 0.7rem; text-transform: uppercase;
-            letter-spacing: 0.5px; color: var(--text-muted); margin-top: 4px;
-            border-top: 1px solid var(--slider-track);
-        }
+        --btn-active-bg: linear-gradient(180deg, #18c880 0%, #12a367 100%);
+        --btn-inactive-bg: #1f2f3e;
+        --btn-glow: rgba(54, 215, 148, 0.6);
+        --preset-bg: #1d4650;
+        --preset-bg-hover: #245562;
+        --preset-active-bg: #12c98a;
+    }
 
-        /* Reflection Options with Preview */
-        .ref-option {
-            display: flex; align-items: center; gap: 12px;
-            padding: 6px 8px; border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.15s;
-            background: none; border: none; width: 100%;
-        }
-        .ref-option:hover { background: var(--menu-item-hover); }
-        .ref-preview {
-            width: 52px; height: 32px;
-            border-radius: 6px;
-            background: #000;
-            flex-shrink: 0;
-            overflow: hidden;
-            position: relative;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .ref-preview img {
-            width: 100%; height: 100%; 
-            object-fit: cover;
-            object-position: center;
-            display: block;
-        }
-        .ref-label {
-            font-size: 0.85rem; color: var(--text-main);
-            flex: 1; text-align: left;
-        }
-        .ref-radio {
-            appearance: none; -webkit-appearance: none;
-            width: 14px; height: 14px;
-            border: 2px solid var(--text-muted);
-            border-radius: 50%;
-            margin: 0;
-            position: relative;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .ref-radio:checked { border-color: var(--ssr-text); }
-        .ref-radio:checked::after {
-            content: '';
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 6px; height: 6px;
-            background: var(--ssr-text);
-            border-radius: 50%;
-        }
+    * {
+        box-sizing: border-box;
+        font-family: 'Outfit', system-ui, sans-serif;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
 
-        .main-content {
-            display: flex; gap: 40px; flex-wrap: wrap;
-            align-items: stretch; justify-content: center;
-        }
+    button, input, canvas, .card, .preview-area, .controls,
+    .slider-group, .preset-group, .action-row, .output-row,
+    .header, .site-title, .hsv-readout, .menu-dropdown, .menu-item, .ref-option {
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+    }
 
-        .preview-area {
-            flex: 1 1 300px; min-width: 0;
-            min-height: 400px; max-width: 100%;
-            background: var(--bg-color); border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            position: relative; padding: 20px;
-            overflow: hidden; transition: background 0.3s;
-        }
+    button:focus, input:focus, canvas:focus,
+    button:focus-visible, input:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
 
-        #paintCanvas {
-            max-width: 100%; max-height: 100%;
-            width: 300px; height: 300px;
-            border-radius: 50%;
-            box-shadow: 0 10px 40px var(--shadow);
-            display: block;
-            object-fit: contain;
-        }
+    button::-moz-focus-inner { border: 0; padding: 0; }
 
-        .hsv-readout {
-            position: absolute; top: 20px; left: 20px;
-            background: var(--readout-bg);
-            padding: 8px 16px; border-radius: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            pointer-events: none;
-            box-shadow: 0 4px 12px var(--shadow);
-            z-index: 10;
-        }
+    input[type=range]::-moz-range-track,
+    input[type=range]::-moz-range-thumb { outline: none; }
 
-        .controls {
-            flex: 1 1 300px; min-width: 0; max-width: 400px;
-            display: flex; flex-direction: column; gap: 16px;
-        }
+    body {
+        background: var(--bg-color); margin: 0; padding: 28px 20px;
+        min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        flex-direction: column;
+        transition: background 0.3s, color 0.3s;
+        color: var(--text-main);
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+    }
 
-        .preset-group {
-            display: flex; flex-wrap: wrap; gap: 8px;
-        }
+    .card {
+        background: var(--panel-bg);
+        border-radius: 0px;
+        padding: 30px;
+        width: 100%; max-width: 900px;
+        display: flex; flex-direction: column; gap: 24px;
+        transition: background 0.3s;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 20px 40px var(--shadow);
+    }
 
-        .preset-btn {
-            padding: 8px 12px; border-radius: 10px; border: none; cursor: pointer;
-            background: var(--slider-track); color: var(--text-muted);
-            font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.4px; transition: background 0.2s, color 0.2s, transform 0.1s;
-        }
-        .preset-btn:hover { background: var(--accent); color: var(--bg-color); }
-        .preset-btn:active { transform: scale(0.97); }
-        .preset-btn.active { background: var(--ssr-text); color: var(--bg-color); }
+    .glow-line {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        height: 9px;
+        pointer-events: none;
+        z-index: 12;
+        background: transparent;
+        border-left: 0 solid var(--accent);
+        border-right: 0 solid var(--accent);
+        filter:
+            drop-shadow(0 0 2px var(--btn-glow))
+            drop-shadow(0 0 6px var(--btn-glow));
+        opacity: 0.9;
+    }
 
-        .slider-group { display: flex; flex-direction: column; gap: 8px; }
-        .slider-group.hidden { display: none; }
+    .glow-line.top {
+        top: -5.5px;
+        border-top: 1.5px solid var(--accent);
+        border-radius: 5px 5px 0 0;
+    }
 
-        .slider-group label {
-            display: flex; justify-content: space-between; color: var(--text-muted);
-            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
-        }
+    .glow-line.bottom {
+        bottom: -5.5px;
+        border-bottom: 1.5px solid var(--accent);
+        border-radius: 0 0 5px 5px;
+    }
 
-        .slider-group label span.value-badge {
-            background: var(--slider-track); padding: 2px 8px; border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-main);
-        }
+    .header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 5px;
+        position: relative;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--menu-item-hover);
+    }
 
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
-            background: var(--slider-track); outline: none;
-            transition: background 0.3s;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
-            background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
-            cursor: pointer; transition: transform 0.1s;
-            border: none;
-        }
-        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
-        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
-        input[type=range]::-moz-range-thumb {
-            width: 20px; height: 20px; border-radius: 50%;
-            background: var(--slider-thumb); box-shadow: 0 2px 6px var(--shadow);
-            cursor: pointer; border: none;
-        }
+    .site-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
 
-        .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
-        .sat-slider { background: linear-gradient(90deg, #808080, #ff0000) !important; }
-        .bri-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
+    .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
 
-        .action-row { display: flex; gap: 12px; margin-top: 8px; }
+    .icon-btn {
+        background: transparent; border: none; cursor: pointer;
+        color: var(--text-muted); padding: 8px;
+        border-radius: 4px; display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s;
+        position: relative;
+    }
+    .icon-btn:hover { color: var(--text-main); background: var(--menu-item-hover); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 22px; height: 22px; }
 
-        .btn {
-            flex: 1; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
-            cursor: pointer; border: none; transition: background 0.2s, color 0.2s, transform 0.1s;
-            background: var(--slider-track); color: var(--text-main);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .btn:hover { background: var(--accent); color: var(--bg-color); }
-        .btn:active { transform: scale(0.98); }
+    .menu-container { position: relative; }
+    .menu-dropdown {
+        position: absolute; top: calc(100% + 8px); right: 0;
+        background: var(--menu-bg);
+        border-radius: 4px;
+        box-shadow: 0 10px 30px var(--shadow);
+        width: 300px; max-width: calc(100vw - 40px);
+        display: none;
+        flex-direction: column;
+        padding: 8px;
+        z-index: 100;
+        transform: translateY(-10px);
+        opacity: 0;
+        transition: transform 0.2s, opacity 0.2s;
+        border: 1px solid var(--menu-item-hover);
+    }
+    .menu-dropdown.open {
+        display: flex;
+        transform: translateY(0);
+        opacity: 1;
+    }
+    
 
-        .output-row { display: flex; gap: 12px; margin-top: auto; }
+    .ref-option {
+        position: relative;
+        display: block;
+        width: 100%; padding: 0; margin: 7px 0;
+        border: none; background: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .ref-option:first-of-type { margin-top: 9px; }
+    .ref-preview {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1070 / 186;
+        border-radius: 10px;
+        background: #000;
+        overflow: hidden;
+        position: relative;
+    }
+    .ref-preview img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: filter 0.15s;
+    }
+    .ref-option:hover .ref-preview img { filter: brightness(1.15); }
 
-        .ssr-box {
-            flex: 1; background: var(--bg-color); padding: 14px; border-radius: 12px;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ssr-text);
-            white-space: nowrap; overflow-x: auto; display: flex; align-items: center;
-        }
+    .ref-preview::after {
+        content: '';
+        position: absolute; left: 0; right: 0; bottom: 0; height: 75%;
+        background: linear-gradient(to top, rgba(6, 12, 16, 0.85) 0%, rgba(6, 12, 16, 0.4) 55%, transparent 100%);
+        pointer-events: none;
+    }
 
-        .btn-copy {
-            background: var(--ssr-text); color: var(--bg-color);
-            width: 48px; height: 48px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; border: none;
-            transition: opacity 0.2s, transform 0.1s;
-        }
-        .btn-copy:hover { opacity: 0.8; }
-        .btn-copy:active { transform: scale(0.97); }
-        .btn-copy svg { width: 20px; height: 20px; }
+    .ref-label {
+        position: absolute; left: 12px; bottom: 7px; z-index: 1;
+        font-size: 0.95rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 2px; line-height: 1;
+        color: #fff;
+        white-space: nowrap; pointer-events: none;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+    .ref-badge {
+        display: none;
+        position: absolute; top: 6px; right: 7px;
+        padding: 2px 9px;
+        border-radius: 5px;
+        background: var(--preset-active-bg, #12c98a);
+        color: #fff;
+        font-size: 0.68rem; font-weight: 800; font-style: italic;
+        letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.35;
+        pointer-events: none;
+    }
 
-        .github-link {
-            margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);
-            text-decoration: none; transition: color 0.2s; letter-spacing: 0.2px;
-            display: inline-flex; align-items: center; gap: 4px;
-            position: relative; z-index: 5;
-        }
-        .github-link:hover { color: var(--text-main); }
-        .github-link svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .ref-option.active .ref-badge { display: block; }
 
-        /* Modals */
-        .modal-backdrop {
-            position: fixed; inset: 0;
-            background: var(--modal-backdrop);
-            display: none; align-items: center; justify-content: center;
-            z-index: 1000; padding: 20px; opacity: 0; transition: opacity 0.2s;
-        }
-        .modal-backdrop.open { display: flex; opacity: 1; }
-        .modal {
-            background: var(--modal-bg); border-radius: 20px; padding: 28px;
-            width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-            box-shadow: 0 20px 60px var(--shadow);
-            display: flex; flex-direction: column; gap: 18px;
-            transform: translateY(10px); transition: transform 0.2s;
-        }
-        .modal-backdrop.open .modal { transform: translateY(0); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-        .modal-title { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
-        .modal-close {
-            background: var(--slider-track); border: none; cursor: pointer;
-            color: var(--text-muted); width: 34px; height: 34px;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            transition: background 0.2s, color 0.2s; flex-shrink: 0;
-        }
-        .modal-close:hover { background: var(--accent); color: var(--bg-color); }
-        .modal-close svg { width: 18px; height: 18px; }
-        .modal-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
-        .code-list {
-            display: flex; flex-direction: column; gap: 8px;
-            background: var(--bg-color); padding: 14px 16px; border-radius: 12px;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);
-        }
-        .code-list div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        .code-list span:first-child { color: var(--text-main); font-weight: 600; flex-shrink: 0; }
-        .code-list span:last-child { color: var(--ssr-text); text-align: right; word-break: break-all; }
-        .modal-input {
-            width: 100%; background: var(--input-bg); border: 2px solid transparent;
-            border-radius: 12px; padding: 14px 16px; color: var(--text-main);
-            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
-            outline: none; transition: border-color 0.2s;
-            -webkit-user-select: text; user-select: text;
-        }
-        .modal-input:focus { border-color: var(--accent); }
-        .modal-input.invalid { border-color: #ff4444; }
-        .modal-input::placeholder { color: var(--text-muted); opacity: 0.6; }
-        .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
-        .modal-btn {
-            flex: 1; padding: 12px 16px; border-radius: 12px; border: none;
-            cursor: pointer; font-weight: 600; font-size: 0.88rem;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            transition: background 0.2s, color 0.2s, transform 0.1s, opacity 0.2s;
-        }
-        .modal-btn:active { transform: scale(0.98); }
-        .modal-btn svg { width: 16px; height: 16px; }
-        .modal-btn.secondary { background: var(--slider-track); color: var(--text-main); }
-        .modal-btn.secondary:hover { background: var(--accent); color: var(--bg-color); }
-        .modal-btn.primary { background: var(--ssr-text); color: var(--bg-color); }
-        .modal-btn.primary:hover { opacity: 0.85; }
-        .modal-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
-        .modal-error { font-size: 0.8rem; color: #ff6666; min-height: 1.1em; margin-top: -8px; }
+    .main-content {
+        display: flex; gap: 30px; flex-wrap: wrap;
+        align-items: stretch; justify-content: center;
+    }
 
-        @media (max-width: 768px) {
-            .main-content { flex-direction: column; align-items: center; }
-            .preview-area { width: 100%; min-height: 320px; padding: 10px; }
-            .controls { width: 100%; max-width: 100%; }
-            .modal { padding: 22px; }
-            .menu-dropdown { right: -10px; }
-        }
-    </style>
+    .preview-area {
+        flex: 1 1 300px; min-width: 0;
+        min-height: 400px; max-width: 100%;
+        background: var(--bg-color); border-radius: 4px;
+        display: flex; align-items: center; justify-content: center;
+        position: relative; padding: 20px;
+        overflow: hidden; transition: background 0.3s;
+    }
+
+    #paintCanvas {
+        max-width: 100%; max-height: 100%;
+        width: 300px; height: 300px;
+        border-radius: 50%;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        display: block;
+        object-fit: contain;
+    }
+
+    .hsv-readout {
+        position: absolute; top: 16px; left: 16px;
+        background: var(--readout-bg);
+        padding: 6px 12px; border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .controls {
+        flex: 1 1 300px; min-width: 0; max-width: 400px;
+        display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .preset-group {
+        display: flex; flex-wrap: wrap; gap: 6px;
+    }
+
+    .preset-btn {
+        padding: 10px 16px; border-radius: 4px; border: none; cursor: pointer;
+        background: var(--preset-bg); color: var(--accent);
+        font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 1px; transition: all 0.2s;
+    }
+    .preset-btn:hover {
+        background: var(--preset-bg-hover);
+    }
+    .preset-btn:active { transform: scale(0.97); }
+
+    .preset-btn.active {
+        background: var(--preset-active-bg);
+        color: #fff;
+        box-shadow: 0 0 15px var(--btn-glow);
+    }
+
+    .slider-group { display: flex; flex-direction: column; gap: 8px; }
+    .slider-group.hidden { display: none; }
+
+    .slider-group label {
+        display: flex; justify-content: space-between; color: var(--text-muted);
+        font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 800;
+    }
+
+    .slider-group label span.value-badge {
+        background: var(--bg-color); padding: 2px 8px; border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent);
+        font-weight: 700;
+    }
+
+    input[type=range] {
+        -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px;
+        background: var(--slider-track); outline: none;
+        transition: background 0.3s;
+    }
+    input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+        background: var(--slider-thumb); box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        cursor: pointer; transition: transform 0.1s;
+        border: 2px solid var(--panel-bg);
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type=range]::-webkit-slider-thumb:active { transform: scale(1.3); }
+    input[type=range]::-moz-range-thumb {
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--slider-thumb); box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        cursor: pointer; border: 2px solid var(--panel-bg);
+    }
+
+    .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
+    .sat-slider { background: linear-gradient(90deg, #808080, #ff0000) !important; }
+    .bri-slider { background: linear-gradient(90deg, #000000, #ffffff) !important; }
+
+    .action-row { display: flex; gap: 10px; margin-top: 8px; }
+
+    .btn {
+        flex: 1; padding: 14px; border-radius: 4px; font-weight: 800; font-size: 0.9rem;
+        cursor: pointer; border: none; transition: all 0.2s;
+        background: var(--btn-inactive-bg); color: var(--text-main);
+        display: flex; align-items: center; justify-content: center;
+        text-transform: uppercase; letter-spacing: 1px;
+    }
+    .btn:hover { 
+        background: var(--btn-active-bg); 
+        color: #000; 
+        box-shadow: 0 0 15px var(--btn-glow); 
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .output-row { display: flex; gap: 10px; margin-top: auto; }
+
+    .ssr-box {
+        flex: 1; background: var(--bg-color); padding: 14px; border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent);
+        white-space: nowrap; overflow-x: auto; display: flex; align-items: center;
+        font-weight: 700;
+    }
+
+    .btn-copy {
+        background: var(--btn-active-bg); 
+        color: #000;
+        width: 48px; height: 48px;
+        border-radius: 4px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; border: none;
+        transition: all 0.2s;
+        box-shadow: 0 0 12px var(--btn-glow);
+    }
+    .btn-copy:hover { 
+        filter: brightness(1.1);
+        box-shadow: 0 0 20px var(--btn-glow);
+    }
+    .btn-copy:active { transform: scale(0.95); }
+    .btn-copy svg { width: 20px; height: 20px; }
+
+    .github-link {
+        margin-top: 22px; font-size: 0.75rem; color: var(--text-muted);
+        text-decoration: none; transition: color 0.2s; letter-spacing: 1px;
+        display: inline-flex; align-items: center; gap: 6px;
+        position: relative; z-index: 5;
+        text-transform: uppercase; font-weight: 700;
+    }
+    .github-link:hover { color: var(--accent); }
+    .github-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .modal-backdrop {
+        position: fixed; inset: 0;
+        background: var(--modal-backdrop);
+        display: none; align-items: center; justify-content: center;
+        z-index: 1000; padding: 28px 20px; opacity: 0; transition: opacity 0.2s;
+        overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; opacity: 1; }
+    
+    .modal {
+        background: var(--modal-bg); 
+        border-radius: 2px; 
+        padding: 30px;
+        width: 100%; max-width: 520px; margin: auto;
+        display: flex; flex-direction: column; gap: 20px;
+        transform: translateY(10px); transition: transform 0.2s;
+        position: relative;
+        box-shadow: 0 20px 60px var(--shadow);
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; }
+    .modal-title { font-size: 1.2rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; }
+    .modal-close {
+        background: var(--slider-track); border: none; cursor: pointer;
+        color: var(--text-muted); width: 32px; height: 32px;
+        border-radius: 4px; display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s; flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--btn-active-bg); color: #000; }
+    .modal-close svg { width: 18px; height: 18px; }
+    .modal-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
+    .code-list {
+        display: flex; flex-direction: column; gap: 8px;
+        background: var(--bg-color); padding: 14px 16px; border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .code-list div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .code-list span:first-child { color: var(--text-main); font-weight: 700; flex-shrink: 0; }
+    .code-list span:last-child { color: var(--accent); text-align: right; word-break: break-all; }
+    .modal-input {
+        width: 100%; background: var(--input-bg); border: 1px solid transparent;
+        border-radius: 4px; padding: 14px 16px; color: var(--text-main);
+        font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+        outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        -webkit-user-select: text; user-select: text;
+    }
+    .modal-input:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--btn-glow); }
+    .modal-input.invalid { border-color: #ff4444; box-shadow: 0 0 10px rgba(255, 68, 68, 0.2); }
+    .modal-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .modal-btn {
+        flex: 1; padding: 14px 16px; border-radius: 4px; border: none;
+        cursor: pointer; font-weight: 800; font-size: 0.88rem;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .modal-btn:active { transform: scale(0.98); }
+    .modal-btn svg { width: 18px; height: 18px; }
+    .modal-btn.secondary { background: var(--slider-track); color: var(--text-main); }
+    .modal-btn.secondary:hover { background: var(--menu-item-hover); }
+    .modal-btn.primary { 
+        background: var(--btn-active-bg); 
+        color: #000; 
+        box-shadow: 0 0 12px var(--btn-glow);
+    }
+    .modal-btn.primary:hover { filter: brightness(1.1); box-shadow: 0 0 20px var(--btn-glow); }
+    .modal-btn.primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; filter: none; }
+    .modal-error { font-size: 0.8rem; color: #ff6666; min-height: 1.1em; margin-top: -8px; font-weight: 700; }
+
+    @media (max-width: 768px) {
+        .main-content { flex-direction: column; align-items: center; }
+        .preview-area { width: 100%; min-height: 320px; padding: 10px; }
+        .controls { width: 100%; max-width: 100%; }
+        .modal { padding: 22px; }
+        .menu-dropdown { right: -10px; }
+    }
+</style>
 </head>
 <body>
 
 <div class="card">
+    <div class="glow-line top"></div>
+    <div class="glow-line bottom"></div>
+    
     <div class="header">
         <span class="site-title">SSR Paint Studio</span>
         <div class="header-actions">
@@ -429,67 +468,38 @@
             </button>
             
             <div class="menu-container">
-                <button class="icon-btn" id="menuToggle" aria-label="Menu" title="Menu">
+                <button class="icon-btn" id="menuToggle" aria-label="Change reflection" title="Change reflection">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <circle cx="9" cy="10" r="1.6"></circle>
+                        <path d="M21 16l-5-5-8 9"></path>
                     </svg>
                 </button>
                 
                 <div class="menu-dropdown" id="menuDropdown">
-                    <div class="menu-item" id="menuThemeToggle">
-                        <span class="menu-label">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                            </svg>
-                            Theme
-                        </span>
-                        <span id="themeStatus" style="font-size: 0.75rem; color: var(--text-muted);">Dark</span>
-                    </div>
-                    
-                    <div class="menu-section-title">
-                        Reflection
-                    </div>
-                    
-                    <button class="ref-option" data-ref="garage">
-                        <div class="ref-preview">
-                            <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
-                        </div>
-                        <span class="ref-label">Garage</span>
-                        <input type="radio" name="reflection" value="garage" class="ref-radio" checked>
+                    <button type="button" class="ref-option active" data-ref="garage" aria-label="Garage">
+                        <span class="ref-preview"><img src="garage.jpg" alt="Garage" onerror="this.style.display='none'"><span class="ref-label">Garage</span></span>
+                        <span class="ref-badge">Active</span>
                     </button>
-                    
-                    <button class="ref-option" data-ref="alley">
-                        <div class="ref-preview">
-                            <img src="alley.jpg" alt="Alley" onerror="this.style.display='none'">
-                        </div>
-                        <span class="ref-label">Alley</span>
-                        <input type="radio" name="reflection" value="alley" class="ref-radio">
+
+                    <button type="button" class="ref-option" data-ref="1989" aria-label="1989">
+                        <span class="ref-preview"><img src="1989.jpg" alt="1989" onerror="this.style.display='none'"><span class="ref-label">1989</span></span>
+                        <span class="ref-badge">Active</span>
                     </button>
-                    
-                    <button class="ref-option" data-ref="1989">
-                        <div class="ref-preview">
-                            <img src="1989.jpg" alt="1989" onerror="this.style.display='none'">
-                        </div>
-                        <span class="ref-label">1989</span>
-                        <input type="radio" name="reflection" value="1989" class="ref-radio">
+
+                    <button type="button" class="ref-option" data-ref="alley" aria-label="Alley">
+                        <span class="ref-preview"><img src="alley.jpg" alt="Alley" onerror="this.style.display='none'"><span class="ref-label">Alley</span></span>
+                        <span class="ref-badge">Active</span>
                     </button>
-                    
-                    <button class="ref-option" data-ref="driveway">
-                        <div class="ref-preview">
-                            <img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'">
-                        </div>
-                        <span class="ref-label">Driveway</span>
-                        <input type="radio" name="reflection" value="driveway" class="ref-radio">
+
+                    <button type="button" class="ref-option" data-ref="driveway" aria-label="Driveway">
+                        <span class="ref-preview"><img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'"><span class="ref-label">Driveway</span></span>
+                        <span class="ref-badge">Active</span>
                     </button>
-                    
-                    <button class="ref-option" data-ref="underground">
-                        <div class="ref-preview">
-                            <img src="underground.jpg" alt="Underground" onerror="this.style.display='none'">
-                        </div>
-                        <span class="ref-label">Underground</span>
-                        <input type="radio" name="reflection" value="underground" class="ref-radio">
+
+                    <button type="button" class="ref-option" data-ref="underground" aria-label="Underground">
+                        <span class="ref-preview"><img src="underground.jpg" alt="Underground" onerror="this.style.display='none'"><span class="ref-label">Underground</span></span>
+                        <span class="ref-badge">Active</span>
                     </button>
                 </div>
             </div>
@@ -569,6 +579,8 @@
 
 <div class="modal-backdrop" id="pasteModal">
     <div class="modal">
+        <div class="glow-line top"></div>
+        <div class="glow-line bottom"></div>
         <div class="modal-header">
             <span class="modal-title">Paste Color Code</span>
             <button class="modal-close" id="modalClose" aria-label="Close">
@@ -658,8 +670,6 @@
 
     const menuToggle = document.getElementById('menuToggle');
     const menuDropdown = document.getElementById('menuDropdown');
-    const menuThemeToggle = document.getElementById('menuThemeToggle');
-    const themeStatus = document.getElementById('themeStatus');
     const refOptions = document.querySelectorAll('.ref-option');
 
     document.addEventListener('click', (e) => {
@@ -673,7 +683,6 @@
         menuDropdown.classList.toggle('open');
     });
 
-    // --- CACHING SETUP ---
 const fisheyeCache = document.createElement('canvas');
 fisheyeCache.width = W;
 fisheyeCache.height = H;
@@ -780,7 +789,6 @@ function drawEnvironmentReflection(smooth, metal) {
     rctx.clip();
 
     if (fisheyeReady) {
-        // FAST: Just draw the pre-calculated cache
         rctx.drawImage(fisheyeCache, 0, 0);
     } else {
         const envGrad = rctx.createLinearGradient(0, cy - radius, 0, cy + radius);
@@ -792,7 +800,6 @@ function drawEnvironmentReflection(smooth, metal) {
     }
     rctx.restore();
 
-    // Apply Fresnel rim mask
     rctx.globalCompositeOperation = 'destination-in';
     const rimMask = rctx.createRadialGradient(
         cx, cy, radius * (0.55 - smooth * 0.35),
@@ -818,10 +825,8 @@ function drawEnvironmentReflection(smooth, metal) {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             const val = btn.dataset.ref;
-            const radio = btn.querySelector('input[type="radio"]');
-            if (radio) radio.checked = true;
+            refOptions.forEach(o => o.classList.toggle('active', o === btn));
             loadReflectionImage(val);
-            menuDropdown.classList.remove('open');
         });
     });
 
@@ -1139,7 +1144,6 @@ function drawEnvironmentReflection(smooth, metal) {
         }
         ctx.restore();
 
-        // --- Environment reflection pass ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1363,17 +1367,6 @@ function drawEnvironmentReflection(smooth, metal) {
         try { document.execCommand('copy'); cb(); } catch (e) {}
         document.body.removeChild(ta);
     }
-
-    const sunIcon = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
-    const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-
-    menuThemeToggle.addEventListener('click', () => {
-        const html = document.documentElement;
-        const isDark = html.getAttribute('data-theme') === 'dark';
-        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-        themeStatus.textContent = isDark ? 'Light' : 'Dark';
-        draw();
-    });
 
     updateVisibility();
     draw();
