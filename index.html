@@ -322,7 +322,7 @@
             case 'metallic':
                 return { metal: 0.4, smooth: 0.7, pearl: 0.0, shift: 0.0, carbon: false, chrome: false };
             case 'carbon':
-                return { metal: 0.25, smooth: 0.65, pearl: 0.0, shift: 0.0, carbon: true, chrome: false };
+                return { metal: 0.25, smooth: 0.9, pearl: 0.0, shift: 0.0, carbon: true, chrome: false };
             case 'pearlescent':
                 return { metal: 0.4, smooth: 0.7, pearl: 0.75, shift: customShift, carbon: false, chrome: false };
             case 'custom':
@@ -353,31 +353,46 @@
     }
 
     function drawCarbonWeave(h, s, b) {
-        const tileSize = 48;
-        const half = tileSize / 2;
-        const checkerCanvas = document.createElement('canvas');
-        checkerCanvas.width = tileSize;
-        checkerCanvas.height = tileSize;
-        const cctx = checkerCanvas.getContext('2d');
+        const tow = 5;
+        const tileSize = tow * 4;
 
-        // Diagonal warning-stripe style checker squares
-        cctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        cctx.fillRect(0, 0, half, half);
-        cctx.fillRect(half, half, half, half);
+        const tileCanvas = document.createElement('canvas');
+        tileCanvas.width = tileSize;
+        tileCanvas.height = tileSize;
+        const tctx = tileCanvas.getContext('2d');
 
-        cctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        cctx.fillRect(half, 0, half, half);
-        cctx.fillRect(0, half, half, half);
+        for (let row = 0; row < 4; row++) {
+            for (let col = 0; col < 4; col++) {
+                const phase = (col - row + 4) % 4;
+                const x = col * tow;
+                const y = row * tow;
 
-        const pattern = ctx.createPattern(checkerCanvas, 'repeat');
+                if (phase === 0 || phase === 1) {
+                    const g = tctx.createLinearGradient(x, y, x, y + tow);
+                    g.addColorStop(0.0, 'rgba(0, 0, 0, 0.22)');
+                    g.addColorStop(0.25, 'rgba(255, 255, 255, 0.08)');
+                    g.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)');
+                    g.addColorStop(1.0, 'rgba(0, 0, 0, 0.22)');
+                    tctx.fillStyle = g;
+                    tctx.fillRect(x, y, tow, tow);
+                } else {
+                    const g = tctx.createLinearGradient(x, y, x + tow, y);
+                    g.addColorStop(0.0, 'rgba(0, 0, 0, 0.48)');
+                    g.addColorStop(0.3, 'rgba(0, 0, 0, 0.30)');
+                    g.addColorStop(0.7, 'rgba(0, 0, 0, 0.30)');
+                    g.addColorStop(1.0, 'rgba(0, 0, 0, 0.48)');
+                    tctx.fillStyle = g;
+                    tctx.fillRect(x, y, tow, tow);
+                }
+            }
+        }
+
+        const pattern = ctx.createPattern(tileCanvas, 'repeat');
         if (!pattern) return;
 
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(-Math.PI / 4);
         ctx.fillStyle = pattern;
-        const span = radius * 3;
-        ctx.fillRect(-span, -span, span * 2, span * 2);
+        ctx.fillRect(0, 0, W, H);
         ctx.restore();
     }
 
@@ -422,7 +437,6 @@
             Math.min(effectiveBri * 1.05, 1.0)
         );
 
-        // --- DRAW MAIN SPHERE ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -460,7 +474,6 @@
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
             const pa = pearl * 0.65;
             pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa * 0.6})`);
-            pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa * 0.6})`);
             pearlGrad.addColorStop(1.0, `rgba(${pearlColor.join(',')},${pa})`);
             ctx.fillStyle = pearlGrad;
             ctx.fillRect(0, 0, W, H);
@@ -480,7 +493,6 @@
         }
         ctx.restore();
 
-        // --- DRAW CLEAN SPECULAR HIGHLIGHT ON OFFSCREEN CANVAS ---
         const hlBase = hsvToRgb(h, s * 0.45, 1.0);
         const specColor = [
             Math.round(255 * (1 - metal * 0.65) + hlBase[0] * (metal * 0.65)),
@@ -523,7 +535,6 @@
         ctx.drawImage(offCanvas, 0, 0);
         ctx.restore();
 
-        // --- EDGE SHADOW ---
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
