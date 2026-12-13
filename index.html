@@ -213,7 +213,7 @@
             </div>
 
             <div class="output-row">
-                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=0.000 V=0 M=0 Sm=0 P=0 Cs=0</div>
+                <div class="ssr-box" id="ssrOutput">SSR-Paint H=0.000 S=0.000 V=0.000 M=0.00 Sm=0.00 P=0.00 Cs=0.00</div>
                 <button class="btn-copy" id="copyBtn">Copy</button>
             </div>
         </div>
@@ -283,18 +283,14 @@
         hueVal.textContent = h.toFixed(3);
         satVal.textContent = s.toFixed(3);
         valVal.textContent = v.toFixed(3);
-        metalVal.textContent = metal.toFixed(1);
-        smoothVal.textContent = smooth.toFixed(1);
-        pearlVal.textContent = pearl.toFixed(1);
-        shiftVal.textContent = shift.toFixed(1);
+        metalVal.textContent = metal.toFixed(2);
+        smoothVal.textContent = smooth.toFixed(2);
+        pearlVal.textContent = pearl.toFixed(2);
+        shiftVal.textContent = shift.toFixed(2);
 
         hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} V=${v.toFixed(3)}`;
 
-        let vStr = v.toFixed(3);
-        if (vStr.endsWith('.000')) vStr = vStr.slice(0, -4);
-        else if (vStr.endsWith('0')) vStr = vStr.slice(0, -1);
-
-        ssrOutput.textContent = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} V=${vStr} M=${Math.round(metal)} Sm=${Math.round(smooth)} P=${Math.round(pearl)} Cs=${Math.round(shift)}`;
+        ssrOutput.textContent = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} V=${v.toFixed(3)} M=${metal.toFixed(2)} Sm=${smooth.toFixed(2)} P=${pearl.toFixed(2)} Cs=${shift.toFixed(2)}`;
 
         const baseColor = hsvToRgb(h, s, v);
         
@@ -331,7 +327,6 @@
         ctx.fillRect(0, 0, W, H);
 
         if (pearl > 0.01) {
-            // Pearl layer covers the entire sphere
             const pearlGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
             const pa = pearl * 0.98; 
             pearlGrad.addColorStop(0.0, `rgba(${pearlColor.join(',')},${pa})`);
@@ -339,13 +334,12 @@
             ctx.fillStyle = pearlGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Original simple speck at bottom right
             const speckX = cx + radius * 0.55;
             const speckY = cy + radius * 0.55;
-            const speckRadius = radius * 0.25; // Size from before
+            const speckRadius = radius * 0.25;
             
             const baseSpecGrad = ctx.createRadialGradient(speckX, speckY, radius * 0.05, speckX, speckY, speckRadius);
-            baseSpecGrad.addColorStop(0.0, `rgba(${baseColor.join(',')},${pearl * 0.35})`); // Same transparency as before
+            baseSpecGrad.addColorStop(0.0, `rgba(${baseColor.join(',')},${pearl * 0.35})`);
             baseSpecGrad.addColorStop(1.0, `rgba(${baseColor.join(',')},0)`);
             ctx.fillStyle = baseSpecGrad;
             ctx.fillRect(0, 0, W, H);
