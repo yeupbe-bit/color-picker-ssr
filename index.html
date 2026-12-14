@@ -82,7 +82,7 @@
 
     .card {
         background: var(--panel-bg);
-        border-radius: 0px;
+        border-radius: 5px;
         padding: 30px;
         width: 100%; max-width: 900px;
         display: flex; flex-direction: column; gap: 24px;
@@ -770,7 +770,7 @@
     
     .modal {
         background: var(--modal-bg); 
-        border-radius: 2px; 
+        border-radius: 5px; 
         padding: 30px;
         width: 100%; max-width: 520px; margin: auto;
         display: flex; flex-direction: column; gap: 20px;
@@ -854,7 +854,7 @@
     .tut-spot {
         position: fixed; left: 0; top: 0; width: 0; height: 0;
         border-radius: 6px; pointer-events: none;
-        box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.82), 0 0 0 2px var(--accent), 0 0 18px var(--btn-glow);
+        box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.82), 0 0 0 2px var(--accent);
         transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                     width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                     opacity 0.25s ease;
@@ -863,10 +863,9 @@
     .tut-card {
         position: fixed; left: 16px; top: 16px;
         width: min(340px, calc(100vw - 32px));
-        background: var(--modal-bg); border-radius: 4px; padding: 18px 18px 14px;
+        background: var(--modal-bg); border-radius: 5px; padding: 24px 22px 20px;
         box-shadow: 0 14px 40px var(--shadow);
-        display: flex; flex-direction: column; gap: 10px;
-        border-top: 2px solid var(--accent);
+        display: flex; flex-direction: column; gap: 12px;
         opacity: 0; transform: translateY(8px);
         transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -874,24 +873,59 @@
     .tut-step { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
     .tut-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); line-height: 1.2; }
     .tut-text { margin: 0; font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); font-weight: 400; white-space: pre-line; }
-    .tut-dots { display: flex; gap: 5px; margin-top: 2px; }
-    .tut-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--menu-item-hover); transition: background 0.25s ease, transform 0.25s ease; }
-    .tut-dot.done { background: #1c6b50; }
-    .tut-dot.cur { background: var(--accent); transform: scale(1.3); }
-    .tut-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-    .tut-skip {
-        background: transparent; border: none; cursor: pointer; padding: 10px 6px;
-        color: var(--text-muted); font-weight: 700; font-size: 0.78rem;
-        letter-spacing: 1px; text-transform: uppercase; margin-right: auto;
-        transition: color 0.2s ease;
+    .tut-track { height: 10px; border-radius: 999px; background: var(--menu-item-hover); margin-top: 4px; position: relative; }
+    .tut-fill {
+        --tc1: #36D794; --tc2: #1c9d6c;
+        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+        border-radius: 999px; overflow: hidden;
+        background-color: var(--tc2);
+        background-image: repeating-linear-gradient(-45deg, var(--tc1) 0px, var(--tc1) 4px, var(--tc2) 4px, var(--tc2) 8px);
+        background-size: 11.31px 11.31px;
+        animation: tutBarScroll 2.2s linear infinite;
+        transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @media (hover: hover) { .tut-skip:hover { color: var(--text-main); } }
-    .tut-actions .modal-btn { flex: 0 0 auto; padding: 11px 18px; font-size: 0.8rem; }
-    .tut-actions .modal-btn[hidden] { display: none; }
+    .tut-fill.moving { animation-duration: 0.35s; }
+    .tut-root:not(.on) .tut-fill { animation-play-state: paused; }
+    .tut-fill.complete {
+        animation: tutDonePulse 2s ease-in-out infinite;
+        background-image: none; background-color: var(--tc1);
+        overflow: visible;
+    }
+    @keyframes tutDonePulse {
+        0%, 100% { box-shadow: 0 0 3px 0 rgba(54, 215, 148, 0.12); }
+        50% { box-shadow: 0 0 8px 1px rgba(54, 215, 148, 0.32); }
+    }
+    @keyframes tutBarScroll {
+        0% { background-position: 0 0; }
+        100% { background-position: 11.31px 0; }
+    }
+    .tut-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .modal-backdrop:not(.open) *, .modal-backdrop:not(.open) *::before, .modal-backdrop:not(.open) *::after {
+        animation-play-state: paused !important;
+    }
+    .tut-btn {
+        flex: 1; position: relative; overflow: hidden;
+        border: none; border-radius: 4px; padding: 0 14px; margin: 0; height: 42px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; font-weight: 800; font-size: 0.82rem;
+        letter-spacing: 1px; text-transform: uppercase;
+        transition: filter 0.2s ease, transform 0.15s ease;
+    }
+    .tut-btn:active { transform: scale(0.95); }
+    @media (hover: hover) { .tut-btn:hover { filter: brightness(1.18); } }
+    .tut-btn.alt { background: #143642; color: var(--accent); }
+    .tut-btn.skip { flex: 0 0 auto; background: transparent; color: #143642; padding: 0 12px; margin-right: auto; }
+    .tut-btn.go { background: #17b97c; color: #fff; }
+    .tut-btn[hidden] { display: none; }
+    .site-title, .modal-title, .tut-title, .ref-title-bottom {
+        color: #61FDA9;
+        text-shadow: 0 0 12px rgba(97, 253, 169, 0.22);
+    }
     .confirm-modal { max-width: 380px; gap: 14px; }
     .confirm-text { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
     @media (prefers-reduced-motion: reduce) {
         .tut-spot, .tut-card { transition-duration: 0.01s; }
+        .tut-fill, .tut-fill.moving, .tut-fill.complete { animation: none; transition-duration: 0.01s; }
     }
 
     .hist-empty {
@@ -1283,14 +1317,16 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     <div class="tut-block" id="tutBlock"></div>
     <div class="tut-spot" id="tutSpot"></div>
     <div class="tut-card" id="tutCard">
+        <div class="glow-line top"></div>
+        <div class="glow-line bottom"></div>
         <div class="tut-step" id="tutStep"></div>
         <div class="tut-title" id="tutTitle"></div>
         <p class="tut-text" id="tutText"></p>
-        <div class="tut-dots" id="tutDots"></div>
+        <div class="tut-track"><div class="tut-fill" id="tutFill"></div></div>
         <div class="tut-actions">
-            <button type="button" class="tut-skip" id="tutSkip">Skip</button>
-            <button type="button" class="modal-btn secondary" id="tutBack">Back</button>
-            <button type="button" class="modal-btn primary" id="tutNext">Next</button>
+            <button type="button" class="tut-btn skip" id="tutSkip">Skip</button>
+            <button type="button" class="tut-btn alt" id="tutBack">Back</button>
+            <button type="button" class="tut-btn go" id="tutNext">Next</button>
         </div>
     </div>
 </div>
@@ -1609,17 +1645,18 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         fisheyeReady = true;
     }
 
+    const reflCanvas = document.createElement('canvas');
+    reflCanvas.width = W;
+    reflCanvas.height = H;
+    const rctx = reflCanvas.getContext('2d');
+
     function drawEnvironmentReflection(smooth, metal) {
         if (currentReflection === 'nothing') return;
 
         const reflectionStrength = smooth * (0.5 + metal * 0.5);
         if (reflectionStrength < 0.01) return;
 
-        const reflCanvas = document.createElement('canvas');
-        reflCanvas.width = W;
-        reflCanvas.height = H;
-        const rctx = reflCanvas.getContext('2d');
-
+        rctx.clearRect(0, 0, W, H);
         rctx.save();
         rctx.beginPath();
         rctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1663,11 +1700,21 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     scanlineCanvas.height = H;
     const scanlineCtx = scanlineCanvas.getContext('2d');
     const scanlineImg = scanlineCtx.createImageData(W, H);
-    const scanlineMap = new Float32Array(W * H);
-    scanlineMap.fill(-1);
+
+    const baseCanvas = document.createElement('canvas');
+    baseCanvas.width = W;
+    baseCanvas.height = H;
+    const baseCtx = baseCanvas.getContext('2d');
+
+    const SCAN_THICKNESS = 2.4;
+    const SCAN_PERIOD = SCAN_THICKNESS * 2;
+    let scanIdx = null;
+    let scanPhase = null;
 
     (function buildFisheyeScanlineMap() {
         const pi075 = Math.PI * 0.75;
+        const idx = [];
+        const phase = [];
         for (let y = 0; y < H; y++) {
             const ny = (y - cy) / radius;
             for (let x = 0; x < W; x++) {
@@ -1678,49 +1725,58 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
                     const theta = Math.asin(r);
                     const sinPhi = r > 1e-6 ? ny / r : 0;
                     const v = 0.5 + (theta * sinPhi) / pi075;
-                    scanlineMap[y * W + x] = v * radius * 2;
+                    const sy = v * radius * 2;
+                    idx.push((y * W + x) * 4 + 3);
+                    phase.push(((sy % SCAN_PERIOD) + SCAN_PERIOD) % SCAN_PERIOD);
                 }
             }
         }
+        scanIdx = Int32Array.from(idx);
+        scanPhase = Float32Array.from(phase);
     })();
 
     const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let scanlineOffset = 0;
     let lastScanlineTime = 0;
+    let canvasVisible = true;
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+            canvasVisible = entries[entries.length - 1].isIntersecting;
+        }).observe(canvas);
+    }
 
     function drawFisheyeScanline() {
         const data = scanlineImg.data;
-        const thickness = 2.4;
-        const period = thickness * 2;
         const off = scanlineOffset;
-
-        for (let i = 0, p = 0; i < scanlineMap.length; i++, p += 4) {
-            const sy = scanlineMap[i];
-            if (sy < 0) continue;
-            const phase = (((sy - off) % period) + period) % period;
-            if (phase < thickness) {
-                data[p] = 0;
-                data[p + 1] = 0;
-                data[p + 2] = 0;
-                data[p + 3] = 24;
-            } else {
-                data[p + 3] = 0;
-            }
+        const n = scanIdx.length;
+        for (let k = 0; k < n; k++) {
+            let d = scanPhase[k] - off;
+            if (d < 0) d += SCAN_PERIOD;
+            data[scanIdx[k]] = d < SCAN_THICKNESS ? 24 : 0;
         }
         scanlineCtx.putImageData(scanlineImg, 0, 0);
         ctx.drawImage(scanlineCanvas, 0, 0);
     }
 
-    function tickScanline(now) {
-        if (!lastScanlineTime) lastScanlineTime = now;
-        const dt = Math.min(0.1, (now - lastScanlineTime) / 1000);
-        lastScanlineTime = now;
+    function paintFrame() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(baseCanvas, 0, 0);
+        drawFisheyeScanline();
+    }
 
-        if (!reduceMotionQuery.matches) {
-            scanlineOffset = (scanlineOffset + dt * 14) % 4.8;
-            draw();
-        }
+    function tickScanline(now) {
         requestAnimationFrame(tickScanline);
+        if (reduceMotionQuery.matches || !canvasVisible || document.hidden) {
+            lastScanlineTime = 0;
+            return;
+        }
+        if (!lastScanlineTime) lastScanlineTime = now;
+        const elapsed = now - lastScanlineTime;
+        if (elapsed < 66) return;
+        lastScanlineTime = now;
+        scanlineOffset = (scanlineOffset + Math.min(0.1, elapsed / 1000) * 14) % SCAN_PERIOD;
+        paintFrame();
     }
 
     refOptions.forEach(card => {
@@ -2164,9 +2220,11 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        drawFisheyeScanline();
-
         ctx.restore();
+
+        baseCtx.clearRect(0, 0, W, H);
+        baseCtx.drawImage(canvas, 0, 0);
+        drawFisheyeScanline();
     }
 
     function applyParsedColor(parsed) {
@@ -2610,7 +2668,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const tutStepEl = document.getElementById('tutStep');
     const tutTitleEl = document.getElementById('tutTitle');
     const tutTextEl = document.getElementById('tutText');
-    const tutDotsEl = document.getElementById('tutDots');
+    const tutFill = document.getElementById('tutFill');
     const tutSkip = document.getElementById('tutSkip');
     const tutBack = document.getElementById('tutBack');
     const tutNext = document.getElementById('tutNext');
@@ -2729,6 +2787,18 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutCard.style.top = Math.round(Math.max(edge, top)) + 'px';
     }
 
+    const TUT_GREEN = ['rgb(54,215,148)', 'rgb(28,157,108)'];
+    const TUT_ORANGE = ['rgb(255,159,28)', 'rgb(201,122,14)'];
+    const TUT_RED = ['rgb(255,77,77)', 'rgb(179,22,31)'];
+    let tutMoveTimer = null;
+
+    function tutBarColors(pct) {
+        if (pct <= 25) return TUT_GREEN;
+        if (pct <= 70) return TUT_ORANGE;
+        if (pct < 100) return TUT_RED;
+        return TUT_GREEN;
+    }
+
     function tutRender() {
         const step = TUT_STEPS[tutIdx];
         const last = tutIdx === TUT_STEPS.length - 1;
@@ -2736,12 +2806,15 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutStepEl.textContent = (tutIdx + 1) + ' of ' + TUT_STEPS.length;
         tutTitleEl.textContent = step.title;
         tutTextEl.textContent = step.text;
-        tutDotsEl.innerHTML = '';
-        TUT_STEPS.forEach((_, i) => {
-            const d = document.createElement('span');
-            d.className = 'tut-dot' + (i < tutIdx ? ' done' : i === tutIdx ? ' cur' : '');
-            tutDotsEl.appendChild(d);
-        });
+        const prog = (tutIdx + 1) / TUT_STEPS.length;
+        const cols = tutBarColors(Math.round(prog * 100));
+        tutFill.style.width = (prog * 100) + '%';
+        tutFill.style.setProperty('--tc1', cols[0]);
+        tutFill.style.setProperty('--tc2', cols[1]);
+        tutFill.classList.toggle('complete', prog >= 1);
+        tutFill.classList.add('moving');
+        clearTimeout(tutMoveTimer);
+        tutMoveTimer = setTimeout(() => tutFill.classList.remove('moving'), 650);
         tutBack.hidden = tutIdx === 0;
         tutSkip.hidden = last;
         tutNext.textContent = last ? 'Done' : (tutIdx === 0 ? "Let's go" : 'Next');
@@ -2804,7 +2877,12 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutBlock.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
     window.addEventListener('resize', tutPosition);
-    window.addEventListener('scroll', tutPosition, { passive: true });
+    let tutScrollQueued = false;
+    window.addEventListener('scroll', () => {
+        if (!tutActive || tutScrollQueued) return;
+        tutScrollQueued = true;
+        requestAnimationFrame(() => { tutScrollQueued = false; tutPosition(); });
+    }, { passive: true });
     document.addEventListener('keydown', (e) => {
         if (tutActive) {
             if (e.key === 'Escape') endTutorial();
