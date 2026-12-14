@@ -1649,6 +1649,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function closeRef() {
         refModal.classList.remove('open');
         refOptions.forEach(o => o.classList.remove('expanded'));
+        cancelReveal();
         syncRefVideos();
         refList.scrollTop = 0;
         updateRefListFade();
@@ -1942,6 +1943,50 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         vid.addEventListener('error', () => setRefPlaying(card, false));
     });
 
+    let revealRaf = 0;
+    function cancelReveal() {
+        cancelAnimationFrame(revealRaf);
+        revealRaf = 0;
+    }
+    ['wheel', 'touchstart', 'pointerdown'].forEach(evt => {
+        refList.addEventListener(evt, cancelReveal, { passive: true });
+    });
+
+    function revealRefCard(card) {
+        cancelReveal();
+        const padTop = 14, padBottom = 26;
+        const start = performance.now();
+
+        function step(now) {
+            const lr = refList.getBoundingClientRect();
+            const cr = card.getBoundingClientRect();
+            const cardTop = cr.top - lr.top + refList.scrollTop;
+            const cardBottom = cardTop + cr.height;
+            const view = refList.clientHeight;
+            const max = Math.max(0, refList.scrollHeight - view);
+
+            let target = refList.scrollTop;
+            if (cr.height + padTop + padBottom >= view) {
+                target = cardTop - padTop;
+            } else if (cardTop - padTop < refList.scrollTop) {
+                target = cardTop - padTop;
+            } else if (cardBottom + padBottom > refList.scrollTop + view) {
+                target = cardBottom + padBottom - view;
+            }
+            target = Math.min(max, Math.max(0, target));
+
+            const diff = target - refList.scrollTop;
+            refList.scrollTop = Math.abs(diff) < 0.5 ? target : refList.scrollTop + diff * 0.3;
+
+            if (now - start < 700 || Math.abs(diff) >= 0.5) {
+                revealRaf = requestAnimationFrame(step);
+            } else {
+                revealRaf = 0;
+            }
+        }
+        revealRaf = requestAnimationFrame(step);
+    }
+
     refOptions.forEach(card => {
         const collapseBar = card.querySelector('.ref-collapse-bar');
 
@@ -1974,6 +2019,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
             syncRefVideos();
             setTimeout(updateRefListFade, 400);
+            if (!wasExpanded) revealRefCard(card);
+            else cancelReveal();
 
             if (!wasActive || currentReflection !== val) {
                 loadReflectionImage(val);
