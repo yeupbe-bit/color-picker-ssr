@@ -855,9 +855,6 @@
         position: fixed; left: 0; top: 0; width: 0; height: 0;
         border-radius: 6px; pointer-events: none;
         box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.82), 0 0 0 2px var(--accent);
-        transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                    width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                    opacity 0.25s ease;
     }
     .tut-spot.none { box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.86); border-radius: 0; }
     .tut-card {
@@ -1767,7 +1764,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function tickScanline(now) {
         requestAnimationFrame(tickScanline);
-        if (reduceMotionQuery.matches || !canvasVisible || document.hidden) {
+        if (reduceMotionQuery.matches || !canvasVisible || document.hidden || tutActive) {
             lastScanlineTime = 0;
             return;
         }
@@ -2792,10 +2789,10 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const TUT_RED = ['rgb(255,77,77)', 'rgb(179,22,31)'];
     let tutMoveTimer = null;
 
-    function tutBarColors(pct) {
-        if (pct <= 25) return TUT_GREEN;
-        if (pct <= 70) return TUT_ORANGE;
-        if (pct < 100) return TUT_RED;
+    function tutBarColors(step) {
+        if (step <= 3) return TUT_GREEN;
+        if (step <= 6) return TUT_ORANGE;
+        if (step <= 9) return TUT_RED;
         return TUT_GREEN;
     }
 
@@ -2807,7 +2804,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutTitleEl.textContent = step.title;
         tutTextEl.textContent = step.text;
         const prog = (tutIdx + 1) / TUT_STEPS.length;
-        const cols = tutBarColors(Math.round(prog * 100));
+        const cols = tutBarColors(tutIdx + 1);
         tutFill.style.width = (prog * 100) + '%';
         tutFill.style.setProperty('--tc1', cols[0]);
         tutFill.style.setProperty('--tc2', cols[1]);
@@ -2829,15 +2826,14 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             const vh = window.innerHeight;
             if (r.top < 70 || r.bottom > vh - 70) {
                 const first = tutTargetEls[0];
-                if (!step.menu) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                else window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (!step.menu) first.scrollIntoView({ block: 'center', behavior: 'auto' });
+                else window.scrollTo({ top: 0, behavior: 'auto' });
             }
         }
 
         const settle = () => { tutPosition(); tutCard.classList.add('show'); };
         requestAnimationFrame(settle);
         setTimeout(tutPosition, 320);
-        setTimeout(tutPosition, 650);
     }
 
     function startTutorial() {
