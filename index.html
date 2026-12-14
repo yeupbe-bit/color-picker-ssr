@@ -358,6 +358,77 @@
         color: var(--accent);
     }
 
+    .ref-video {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        visibility: hidden;
+        background: #000;
+        transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+    }
+
+    .ref-preview.playing .ref-video {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .ref-option.is-playing .ref-badge {
+        top: 12px; right: 12px;
+        width: 10px; height: 10px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 0;
+        letter-spacing: 0;
+        overflow: hidden;
+        background: #36D794;
+        animation: dotPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+        0%, 100% { box-shadow: 0 0 4px 1px rgba(54, 215, 148, 0.45); }
+        50% { box-shadow: 0 0 10px 3px rgba(54, 215, 148, 0.75); }
+    }
+
+    .ref-play {
+        position: absolute; right: 8px; bottom: 8px; z-index: 3;
+        width: 26px; height: 26px; padding: 0; margin: 0;
+        border: none; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(0, 0, 0, 0.38);
+        color: rgba(255, 255, 255, 0.75);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.8);
+        transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease, visibility 0s linear 0.3s;
+    }
+
+    .ref-option.expanded .ref-play {
+        opacity: 0.55;
+        visibility: visible;
+        transform: none;
+        transition-delay: 0.15s, 0.15s, 0s, 0s, 0s;
+    }
+
+    @media (hover: hover) {
+        .ref-option.expanded .ref-play:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+        }
+    }
+
+    .ref-play:active { transform: scale(0.92); }
+    .ref-play svg { width: 11px; height: 11px; display: block; }
+    .ref-play .ico-pause { display: none; }
+    .ref-preview.playing .ref-play { opacity: 0.8; }
+    .ref-preview.playing .ref-play .ico-play { display: none; }
+    .ref-preview.playing .ref-play .ico-pause { display: block; }
+
     .ref-label-overlay {
         position: absolute; left: 12px; bottom: 8px; z-index: 2;
         font-size: 0.95rem; font-weight: 700;
@@ -377,7 +448,7 @@
         opacity: 0;
         transform: scale(0.4);
         transform-origin: center;
-        transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+        transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), top 0.3s ease, right 0.3s ease, padding 0.3s ease, border-radius 0.3s ease, font-size 0.3s ease, letter-spacing 0.3s ease;
         position: absolute; top: 8px; right: 8px; z-index: 3;
         padding: 2px 9px;
         border-radius: 5px;
@@ -1167,6 +1238,11 @@
             <div class="ref-option" role="button" tabindex="0" data-ref="garage" aria-label="Garage">
                 <div class="ref-preview">
                     <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
+                    <video class="ref-video" src="garage.webm" preload="none" playsinline></video>
+                    <button type="button" class="ref-play" aria-label="Play Garage preview" title="Play">
+                        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
                     <span class="ref-label-overlay">Garage</span>
                 </div>
                 <span class="ref-badge">Active</span>
@@ -1188,6 +1264,11 @@ This is where your story starts.</p>
             <div class="ref-option" role="button" tabindex="0" data-ref="1989" aria-label="1989">
                 <div class="ref-preview">
                     <img src="1989.jpg" alt="1989" onerror="this.style.display='none'">
+                    <video class="ref-video" src="1989.webm" preload="none" playsinline></video>
+                    <button type="button" class="ref-play" aria-label="Play 1989 preview" title="Play">
+                        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
                     <span class="ref-label-overlay">1989</span>
                 </div>
                 <span class="ref-badge">Active</span>
@@ -1209,6 +1290,11 @@ The place is dusty and grimy, but is perfect for a new start.</p>
             <div class="ref-option" role="button" tabindex="0" data-ref="alley" aria-label="Alley">
                 <div class="ref-preview">
                     <img src="alley.jpg" alt="Alley" onerror="this.style.display='none'">
+                    <video class="ref-video" src="alley.webm" preload="none" playsinline></video>
+                    <button type="button" class="ref-play" aria-label="Play Alley preview" title="Play">
+                        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
                     <span class="ref-label-overlay">Alley</span>
                 </div>
                 <span class="ref-badge">Active</span>
@@ -1230,6 +1316,11 @@ Between the bustling traffic-heavy roads and suffocating buildings, you find com
             <div class="ref-option" role="button" tabindex="0" data-ref="driveway" aria-label="Driveway">
                 <div class="ref-preview">
                     <img src="driveway.jpg" alt="Driveway" onerror="this.style.display='none'">
+                    <video class="ref-video" src="driveway.webm" preload="none" playsinline></video>
+                    <button type="button" class="ref-play" aria-label="Play Driveway preview" title="Play">
+                        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
                     <span class="ref-label-overlay">Driveway</span>
                 </div>
                 <span class="ref-badge">Active</span>
@@ -1251,6 +1342,11 @@ Though the vicinity may not be that bad as it is near the famous racetrack.</p>
             <div class="ref-option" role="button" tabindex="0" data-ref="underground" aria-label="Underground">
                 <div class="ref-preview">
                     <img src="underground.jpg" alt="Underground" onerror="this.style.display='none'">
+                    <video class="ref-video" src="underground.webm" preload="none" playsinline></video>
+                    <button type="button" class="ref-play" aria-label="Play Underground preview" title="Play">
+                        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
                     <span class="ref-label-overlay">Underground</span>
                 </div>
                 <span class="ref-badge">Active</span>
@@ -1537,6 +1633,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function closeRef() {
         refModal.classList.remove('open');
         refOptions.forEach(o => o.classList.remove('expanded'));
+        syncRefVideos();
         refList.scrollTop = 0;
         updateRefListFade();
     }
@@ -1777,6 +1874,51 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         paintFrame();
     }
 
+    function setRefPlaying(card, on) {
+        card.querySelector('.ref-preview').classList.toggle('playing', on);
+        card.classList.toggle('is-playing', on);
+    }
+
+    function stopRefVideo(card) {
+        const vid = card.querySelector('.ref-video');
+        if (!vid) return;
+        vid.pause();
+        setRefPlaying(card, false);
+        setTimeout(() => {
+            if (!card.classList.contains('is-playing')) {
+                try { vid.currentTime = 0; } catch (e) {}
+            }
+        }, 500);
+    }
+
+    function syncRefVideos() {
+        refOptions.forEach(o => {
+            if (!o.classList.contains('expanded')) stopRefVideo(o);
+        });
+    }
+
+    refOptions.forEach(card => {
+        const vid = card.querySelector('.ref-video');
+        const btn = card.querySelector('.ref-play');
+        if (!vid || !btn) return;
+
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (card.classList.contains('is-playing') && !vid.paused) {
+                vid.pause();
+                setRefPlaying(card, false);
+                return;
+            }
+            setRefPlaying(card, true);
+            const p = vid.play();
+            if (p && p.catch) p.catch(() => setRefPlaying(card, false));
+        });
+
+        btn.addEventListener('keydown', (e) => e.stopPropagation());
+        vid.addEventListener('ended', () => stopRefVideo(card));
+        vid.addEventListener('error', () => setRefPlaying(card, false));
+    });
+
     refOptions.forEach(card => {
         const collapseBar = card.querySelector('.ref-collapse-bar');
 
@@ -1784,6 +1926,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             collapseBar.addEventListener('click', (e) => {
                 e.stopPropagation();
                 card.classList.remove('expanded');
+                syncRefVideos();
                 setTimeout(updateRefListFade, 400);
             });
         }
@@ -1806,6 +1949,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
                 card.classList.add('expanded');
             }
 
+            syncRefVideos();
             setTimeout(updateRefListFade, 400);
 
             if (!wasActive || currentReflection !== val) {
