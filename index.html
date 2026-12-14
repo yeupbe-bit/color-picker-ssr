@@ -438,18 +438,35 @@
     .ref-play:active { transform: scale(0.92); }
     .ref-play svg { width: 17px; height: 17px; display: block; }
     .ref-preview.playing .ref-play {
-        opacity: 0.55;
+        opacity: 0.9;
         visibility: visible;
         pointer-events: none;
         transform: none;
-        transition: opacity 1500ms ease, transform 1500ms ease, visibility 0s linear 1500ms;
-        transition-delay: 0s;
+        /* visibility waits out the 700ms fade so the button actually fades instead of snapping away */
+        transition: opacity 700ms ease, transform 700ms ease, visibility 0s linear 700ms;
     }
     .ref-preview.playing .ref-play.fade-out {
         opacity: 0;
         transform: scale(0.9);
         visibility: hidden;
     }
+
+    /* "Now playing" indicator: the play glyph swaps to animated equalizer bars while the webm runs */
+    .ref-play .ico-playing { display: none; }
+    .ref-preview.playing .ref-play .ico-play { display: none; }
+    .ref-preview.playing .ref-play .ico-playing {
+        display: block;
+        animation: eqIn 0.25s ease backwards;
+    }
+    .ico-playing rect {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: eqBar 0.9s ease-in-out infinite;
+    }
+    .ico-playing rect:nth-child(2) { animation-delay: -0.3s; }
+    .ico-playing rect:nth-child(3) { animation-delay: -0.6s; }
+    @keyframes eqBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+    @keyframes eqIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 
     .ref-label-overlay {
         position: absolute; left: 12px; bottom: 8px; z-index: 2;
@@ -1455,14 +1472,14 @@
         <div class="modal-header">
             <span class="modal-title">Color History</span>
             <div class="modal-header-actions">
-                <button type="button" class="modal-header-btn" id="histImportBtn" aria-label="Import colors from .txt" title="Import colors from .txt">
+                <button type="button" class="modal-header-btn" id="histImportBtn" aria-label="Import colors from .cl" title="Import colors from .cl">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                 </button>
-                <button type="button" class="modal-header-btn" id="histExportBtn" aria-label="Export colors to .txt" title="Export colors to .txt">
+                <button type="button" class="modal-header-btn" id="histExportBtn" aria-label="Export colors to .cl" title="Export colors to .cl">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
@@ -1477,7 +1494,7 @@
                 </button>
             </div>
         </div>
-        <input type="file" id="histFileInput" accept=".txt,text/plain" hidden>
+        <input type="file" id="histFileInput" accept=".cl" hidden>
         <div class="hist-toast" id="histToast"></div>
         <div class="ref-list hist-list" id="histList"></div>
     </div>
@@ -1526,6 +1543,7 @@
                     <video class="ref-video" src="garage.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Garage preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="9.75" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="16" y="3" width="4.5" height="18" rx="1.5"></rect></svg>
                     </button>
                     <span class="ref-label-overlay">Garage</span>
                 </div>
@@ -1551,6 +1569,7 @@ This is where your story starts.</p>
                     <video class="ref-video" src="1989.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play 1989 preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="9.75" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="16" y="3" width="4.5" height="18" rx="1.5"></rect></svg>
                     </button>
                     <span class="ref-label-overlay">1989</span>
                 </div>
@@ -1576,6 +1595,7 @@ The place is dusty and grimy, but is perfect for a new start.</p>
                     <video class="ref-video" src="alley.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Alley preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="9.75" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="16" y="3" width="4.5" height="18" rx="1.5"></rect></svg>
                     </button>
                     <span class="ref-label-overlay">Alley</span>
                 </div>
@@ -1601,6 +1621,7 @@ Between the bustling traffic-heavy roads and suffocating buildings, you find com
                     <video class="ref-video" src="driveway.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Driveway preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="9.75" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="16" y="3" width="4.5" height="18" rx="1.5"></rect></svg>
                     </button>
                     <span class="ref-label-overlay">Driveway</span>
                 </div>
@@ -1626,6 +1647,7 @@ Though the vicinity may not be that bad as it is near the famous racetrack.</p>
                     <video class="ref-video" src="underground.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Underground preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
+                        <svg class="ico-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="9.75" y="3" width="4.5" height="18" rx="1.5"></rect><rect x="16" y="3" width="4.5" height="18" rx="1.5"></rect></svg>
                     </button>
                     <span class="ref-label-overlay">Underground</span>
                 </div>
@@ -2152,6 +2174,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         const vid = card.querySelector('.ref-video');
         preview.classList.toggle('playing', on);
         card.classList.toggle('is-playing', on);
+        if (btn) btn.title = on ? 'Playing' : 'Play';
         if (vid) {
             clearTimeout(vid._buttonFadeTimer);
             if (on) {
@@ -3178,7 +3201,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         const a = document.createElement('a');
         const stamp = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = `ssr-paint-history-${stamp}.txt`;
+        a.download = `ssr-paint-history-${stamp}.cl`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -3194,6 +3217,12 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     histFileInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        // Only .cl files are accepted (the picker filter can be bypassed via "All files").
+        if (!/\.cl$/i.test(file.name)) {
+            histFileInput.value = '';
+            showHistToast('Only .cl files can be imported.', true);
+            return;
+        }
         try {
             const text = await file.text();
             const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -3237,7 +3266,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         if (!colorHistory.length) {
             const empty = document.createElement('div');
             empty.className = 'hist-empty';
-            empty.textContent = 'No colors saved yet. Copy a color from the studio or import a .txt file.';
+            empty.textContent = 'No colors saved yet. Copy a color from the studio or import a .cl file.';
             histList.appendChild(empty);
             updateHistFade();
             return;
