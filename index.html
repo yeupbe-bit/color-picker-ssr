@@ -399,13 +399,11 @@
 
     .ref-play {
         position: absolute; right: 8px; bottom: 8px; z-index: 3;
-        width: 26px; height: 26px; padding: 0; margin: 0;
-        border: none; border-radius: 50%;
+        width: 30px; height: 30px; padding: 0; margin: 0;
+        border: none; border-radius: 0;
         display: flex; align-items: center; justify-content: center;
-        background: rgba(0, 0, 0, 0.38);
-        color: rgba(255, 255, 255, 0.75);
-        -webkit-backdrop-filter: blur(4px);
-        backdrop-filter: blur(4px);
+        background: transparent;
+        color: rgba(255, 255, 255, 0.9);
         cursor: pointer;
         opacity: 0;
         visibility: hidden;
@@ -423,19 +421,24 @@
     @media (hover: hover) {
         .ref-option.expanded .ref-preview:not(.playing) .ref-play:hover {
             opacity: 1;
-            background: rgba(0, 0, 0, 0.6);
             color: #fff;
         }
     }
 
     .ref-play:active { transform: scale(0.92); }
-    .ref-play svg { width: 11px; height: 11px; display: block; }
+    .ref-play svg { width: 17px; height: 17px; display: block; }
     .ref-preview.playing .ref-play {
-        opacity: 0;
-        visibility: hidden;
+        opacity: 0.55;
+        visibility: visible;
         pointer-events: none;
-        transform: scale(0.8);
-        transition-delay: 0s, 0s, 0s, 0s, 0.3s;
+        transform: none;
+        transition: opacity 700ms ease, transform 700ms ease, visibility 0s linear 700ms;
+        transition-delay: 0s;
+    }
+    .ref-preview.playing .ref-play.fade-out {
+        opacity: 0;
+        transform: scale(0.9);
+        visibility: hidden;
     }
 
     .ref-label-overlay {
@@ -2120,14 +2123,47 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     }
 
     function setRefPlaying(card, on) {
-        card.querySelector('.ref-preview').classList.toggle('playing', on);
+        const preview = card.querySelector('.ref-preview');
+        const btn = card.querySelector('.ref-play');
+        const vid = card.querySelector('.ref-video');
+        preview.classList.toggle('playing', on);
         card.classList.toggle('is-playing', on);
+        if (vid) {
+            clearTimeout(vid._buttonFadeTimer);
+            if (on) {
+                btn.classList.remove('fade-out');
+                // Keep the play glyph visible briefly after playback begins.
+                vid._buttonFadeTimer = setTimeout(() => {
+                    if (!vid.paused && card.classList.contains('is-playing')) {
+                        btn.classList.add('fade-out');
+                    }
+                }, 2000);
+            } else {
+                btn.classList.remove('fade-out');
+            }
+        }
+    }
+
+    function playRefVideo(card) {
+        const vid = card.querySelector('.ref-video');
+        const btn = card.querySelector('.ref-play');
+        if (!vid || !btn || !card.classList.contains('expanded') || card.classList.contains('is-playing')) return;
+        clearTimeout(vid._resetTimer);
+        clearTimeout(vid._autoplayTimer);
+        clearTimeout(vid._buttonFadeTimer);
+        btn.classList.remove('fade-out');
+        try { vid.currentTime = 0; } catch (err) {}
+        setRefPlaying(card, true);
+        const p = vid.play();
+        if (p && p.catch) p.catch(() => setRefPlaying(card, false));
     }
 
     function stopRefVideo(card) {
         const vid = card.querySelector('.ref-video');
         if (!vid) return;
         if (vid.paused && !card.classList.contains('is-playing') && vid.currentTime === 0) return;
+        clearTimeout(vid._autoplayTimer);
+        clearTimeout(vid._buttonFadeTimer);
         vid.pause();
         setRefPlaying(card, false);
         clearTimeout(vid._resetTimer);
@@ -2140,7 +2176,16 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function syncRefVideos() {
         refOptions.forEach(o => {
-            if (!o.classList.contains('expanded')) stopRefVideo(o);
+            const vid = o.querySelector('.ref-video');
+            if (!o.classList.contains('expanded')) {
+                if (vid) clearTimeout(vid._autoplayTimer);
+                stopRefVideo(o);
+            } else if (vid && !o.classList.contains('is-playing')) {
+                clearTimeout(vid._autoplayTimer);
+                vid._autoplayTimer = setTimeout(() => {
+                    if (o.classList.contains('expanded') && !document.hidden) playRefVideo(o);
+                }, 2500);
+            }
         });
     }
 
@@ -2155,12 +2200,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (card.classList.contains('is-playing')) return;
-            clearTimeout(vid._resetTimer);
-            try { vid.currentTime = 0; } catch (err) {}
-            setRefPlaying(card, true);
-            const p = vid.play();
-            if (p && p.catch) p.catch(() => setRefPlaying(card, false));
+            clearTimeout(vid._autoplayTimer);
+            playRefVideo(card);
         });
 
         btn.addEventListener('keydown', (e) => e.stopPropagation());
