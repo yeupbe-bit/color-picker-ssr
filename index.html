@@ -183,6 +183,16 @@
         opacity: 1;
         transition-delay: 0s;
     }
+    /* Tutorial opens the menu in its final state so the spotlight never tracks its animation. */
+    #burgerMenu.tutorial-no-animation,
+    #burgerMenu.tutorial-no-animation.open {
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: translateY(0) scale(1) !important;
+        opacity: 1 !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
 
     .ref-modal {
         max-width: 460px;
@@ -432,7 +442,7 @@
         visibility: visible;
         pointer-events: none;
         transform: none;
-        transition: opacity 700ms ease, transform 700ms ease, visibility 0s linear 700ms;
+        transition: opacity 1500ms ease, transform 1500ms ease, visibility 0s linear 1500ms;
         transition-delay: 0s;
     }
     .ref-preview.playing .ref-play.fade-out {
@@ -936,6 +946,18 @@
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
     }
+
+    .tut-report-link {
+        display: inline-block;
+        margin-top: 10px;
+        color: var(--accent);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .tut-report-link[hidden] { display: none; }
+    .tut-report-link:hover { filter: brightness(1.15); }
 
     .github-link {
         margin-top: 22px; font-size: 0.75rem; color: var(--text-muted);
@@ -1475,6 +1497,29 @@
             </button>
         </div>
         <div class="ref-list" id="refList">
+            <div class="ref-option active" role="button" tabindex="0" data-ref="nothing" aria-label="Nothing">
+                <div class="ref-preview">
+                    <div class="ref-nothing-graphic">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="5.64" y1="5.64" x2="18.36" y2="18.36"></line>
+                        </svg>
+                    </div>
+                    <span class="ref-label-overlay">Nothing</span>
+                </div>
+                <span class="ref-badge"><span class="ref-badge-text">Active</span></span>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Nothing</div>
+                        <p class="ref-desc">No reflection</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="ref-option" role="button" tabindex="0" data-ref="garage" aria-label="Garage">
                 <div class="ref-preview">
                     <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
@@ -1600,29 +1645,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
                 </div>
             </div>
 
-            <div class="ref-option active" role="button" tabindex="0" data-ref="nothing" aria-label="Nothing">
-                <div class="ref-preview">
-                    <div class="ref-nothing-graphic">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <line x1="5.64" y1="5.64" x2="18.36" y2="18.36"></line>
-                        </svg>
-                    </div>
-                    <span class="ref-label-overlay">Nothing</span>
-                </div>
-                <span class="ref-badge"><span class="ref-badge-text">Active</span></span>
-                <div class="ref-details">
-                    <div class="ref-details-inner">
-                        <div class="ref-title-bottom">Nothing</div>
-                        <p class="ref-desc">No reflection</p>
-                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
         </div>
     </div>
 </div>
@@ -1651,6 +1674,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         <div class="tut-step" id="tutStep"></div>
         <div class="tut-title" id="tutTitle"></div>
         <p class="tut-text" id="tutText"></p>
+        <a class="tut-report-link" id="tutReportLink" href="https://github.com/yeupbe-bit/color-picker-ssr/issues" target="_blank" rel="noopener noreferrer" hidden>Got any problems? Report it!</a>
         <div class="tut-track"><div class="tut-fill" id="tutFill"></div></div>
         <div class="tut-actions">
             <button type="button" class="tut-btn skip" id="tutSkip">Skip</button>
@@ -2151,6 +2175,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         clearTimeout(vid._resetTimer);
         clearTimeout(vid._autoplayTimer);
         clearTimeout(vid._buttonFadeTimer);
+        vid._autoplayTimer = null;
+        vid._buttonFadeTimer = null;
         btn.classList.remove('fade-out');
         try { vid.currentTime = 0; } catch (err) {}
         setRefPlaying(card, true);
@@ -2161,9 +2187,13 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function stopRefVideo(card) {
         const vid = card.querySelector('.ref-video');
         if (!vid) return;
-        if (vid.paused && !card.classList.contains('is-playing') && vid.currentTime === 0) return;
         clearTimeout(vid._autoplayTimer);
         clearTimeout(vid._buttonFadeTimer);
+        vid._autoplayTimer = null;
+        vid._buttonFadeTimer = null;
+        if (vid.paused && !card.classList.contains('is-playing') && vid.currentTime === 0) {
+            return;
+        }
         vid.pause();
         setRefPlaying(card, false);
         clearTimeout(vid._resetTimer);
@@ -2180,9 +2210,9 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             if (!o.classList.contains('expanded')) {
                 if (vid) clearTimeout(vid._autoplayTimer);
                 stopRefVideo(o);
-            } else if (vid && !o.classList.contains('is-playing')) {
-                clearTimeout(vid._autoplayTimer);
+            } else if (vid && !o.classList.contains('is-playing') && !vid._autoplayTimer) {
                 vid._autoplayTimer = setTimeout(() => {
+                    vid._autoplayTimer = null;
                     if (o.classList.contains('expanded') && !document.hidden) playRefVideo(o);
                 }, 2500);
             }
@@ -3339,6 +3369,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const tutStepEl = document.getElementById('tutStep');
     const tutTitleEl = document.getElementById('tutTitle');
     const tutTextEl = document.getElementById('tutText');
+    const tutReportLink = document.getElementById('tutReportLink');
     const tutTrack = document.querySelector('.tut-track');
     const tutFill = document.getElementById('tutFill');
     const tutSkip = document.getElementById('tutSkip');
@@ -3530,6 +3561,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutStepEl.textContent = (tutIdx + 1) + ' of ' + TUT_STEPS.length;
         tutTitleEl.textContent = step.title;
         tutTextEl.textContent = step.text;
+        tutReportLink.hidden = !last;
         const prog = (tutIdx + 1) / TUT_STEPS.length;
         const scheme = tutBarColors(tutIdx + 1);
         tutFill.style.width = (prog * 100) + '%';
@@ -3543,7 +3575,13 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutSkip.hidden = last;
         tutNext.textContent = last ? 'Done' : (tutIdx === 0 ? "Let's go" : 'Next');
 
-        if (step.menu) openBurger(); else closeBurger();
+        if (step.menu) {
+            burgerMenu.classList.add('tutorial-no-animation');
+            openBurger();
+        } else {
+            burgerMenu.classList.remove('tutorial-no-animation');
+            closeBurger();
+        }
 
         tutTargetEls = (step.target || []).map(sel => document.querySelector(sel)).filter(Boolean);
         tutCard.classList.remove('show');
@@ -3558,9 +3596,13 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             }
         }
 
-        const settle = () => { tutPosition(); tutCard.classList.add('show'); };
-        requestAnimationFrame(settle);
-        setTimeout(tutPosition, 320);
+        const settle = () => {
+            // Force layout once after applying the tutorial-only instant-open state.
+            if (step.menu) burgerMenu.getBoundingClientRect();
+            tutPosition();
+            tutCard.classList.add('show');
+        };
+        requestAnimationFrame(() => requestAnimationFrame(settle));
     }
 
     function startTutorial() {
@@ -3589,6 +3631,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutCard.classList.remove('show');
         tutRoot.classList.remove('on');
         closeBurger();
+        burgerMenu.classList.remove('tutorial-no-animation');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
