@@ -398,74 +398,44 @@
     }
 
     .ref-play {
-        position: absolute; right: 10px; bottom: 10px; z-index: 3;
-        width: 24px; height: 24px; padding: 0; margin: 0;
-        border: none; border-radius: 0;
+        position: absolute; right: 8px; bottom: 8px; z-index: 3;
+        width: 26px; height: 26px; padding: 0; margin: 0;
+        border: none; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        background: transparent;
-        color: rgba(255, 255, 255, 0.85);
-        filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75));
+        background: rgba(0, 0, 0, 0.38);
+        color: rgba(255, 255, 255, 0.75);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
         cursor: pointer;
         opacity: 0;
         visibility: hidden;
-        transform: scale(0.85);
-        transition: opacity 0.85s ease, transform 0.4s ease, color 0.2s ease, visibility 0s linear 0.85s;
+        transform: scale(0.8);
+        transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease, visibility 0s linear 0.3s;
     }
 
     .ref-option.expanded .ref-play {
-        opacity: 0.78;
+        opacity: 0.55;
         visibility: visible;
         transform: none;
-        transition: opacity 0.35s ease 0.12s, transform 0.35s ease 0.12s, color 0.2s ease, visibility 0s linear 0s;
-    }
-
-    .ref-option.expanded.play-fading .ref-play {
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.9s ease, transform 0.4s ease, color 0.2s ease;
-    }
-
-    @media (hover: hover) {
-        .ref-option.expanded:not(.play-fading) .ref-preview:not(.playing) .ref-play:hover {
-            opacity: 1;
-            color: #fff;
-            transform: scale(1.1);
-        }
-    }
-
-    .ref-play:active { transform: scale(0.92); }
-    .ref-play svg { width: 15px; height: 15px; display: block; }
-    .ref-preview.playing .ref-play {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transform: scale(0.85);
-        transition: opacity 0.75s ease, transform 0.4s ease, visibility 0s linear 0.75s;
-    }
-
-    .ref-option.expanded .ref-play {
-        opacity: 0.7;
-        visibility: visible;
-        transform: none;
-        transition-delay: 0.15s, 0.15s, 0s, 0s;
+        transition-delay: 0.15s, 0.15s, 0s, 0s, 0s;
     }
 
     @media (hover: hover) {
         .ref-option.expanded .ref-preview:not(.playing) .ref-play:hover {
             opacity: 1;
+            background: rgba(0, 0, 0, 0.6);
             color: #fff;
-            transform: scale(1.1);
         }
     }
 
     .ref-play:active { transform: scale(0.92); }
-    .ref-play svg { width: 15px; height: 15px; display: block; }
+    .ref-play svg { width: 11px; height: 11px; display: block; }
     .ref-preview.playing .ref-play {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
         transform: scale(0.8);
-        transition-delay: 0s, 0s, 0s, 0.3s;
+        transition-delay: 0s, 0s, 0s, 0s, 0.3s;
     }
 
     .ref-label-overlay {
@@ -833,11 +803,10 @@
 
     .ssr-paint-prefix {
         color: var(--text-muted);
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
-        pointer-events: none;
+        -webkit-user-select: text;
+        -moz-user-select: text;
+        -ms-user-select: text;
+        user-select: text;
         flex-shrink: 0;
     }
 
@@ -867,27 +836,6 @@
         box-shadow: none;
     }
 
-    .ssr-paint-prefix {
-        color: var(--text-muted);
-        -webkit-user-select: text;
-        -moz-user-select: text;
-        -ms-user-select: text;
-        user-select: text;
-        flex-shrink: 0;
-    }
-
-    .ssr-code-text {
-        color: var(--accent);
-        -webkit-user-select: text;
-        -moz-user-select: text;
-        -ms-user-select: text;
-        user-select: text;
-    }
-
-    .ssr-box:focus, .ssr-box:focus-visible {
-        outline: none;
-    }
-
     .copy-split {
         display: flex;
         align-items: stretch;
@@ -903,11 +851,10 @@
         border-radius: 4px;
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; border: none;
-        box-shadow: 0 0 12px var(--btn-glow);
-        transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
+        transition: filter 0.2s, transform 0.15s;
     }
     @media (hover: hover) {
-        .btn-copy:hover { filter: brightness(1.08); box-shadow: 0 0 20px var(--btn-glow); }
+        .btn-copy:hover { filter: brightness(1.08); }
     }
     .btn-copy:active { transform: scale(0.95); }
     .btn-copy svg { width: 20px; height: 20px; }
@@ -921,11 +868,10 @@
         border: none;
         display: flex; align-items: center; justify-content: center;
         cursor: pointer;
-        box-shadow: 0 0 12px var(--btn-glow);
-        transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
+        transition: filter 0.2s, transform 0.15s;
     }
     @media (hover: hover) {
-        .btn-copy-more:hover { filter: brightness(1.08); box-shadow: 0 0 20px var(--btn-glow); }
+        .btn-copy-more:hover { filter: brightness(1.08); }
     }
     .btn-copy-more:active { transform: scale(0.95); }
     .btn-copy-more svg { width: 15px; height: 15px; }
@@ -1028,8 +974,19 @@
     .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
 
     .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 4px; flex-shrink: 0; }
-    .modal-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .modal-title { font-size: 1.2rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; }
+    .modal-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .modal-header-btn {
+        background: var(--slider-track); border: none; cursor: pointer;
+        color: var(--accent); width: 32px; height: 32px; padding: 0;
+        border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .modal-header-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    @media (hover: hover) {
+        .modal-header-btn:hover { background: var(--btn-active-bg); color: #000; }
+    }
+    .modal-header-btn:active { transform: scale(0.94); }
     .modal-close {
         background: var(--slider-track); border: none; cursor: pointer;
         color: var(--text-muted); width: 32px; height: 32px;
@@ -1080,27 +1037,6 @@
     .paste-dropdown .modal-actions { margin-top: 0; }
     .paste-dropdown .modal-btn { padding: 12px 14px; }
 
-    .hist-io-btn {
-        background: #143642; color: var(--accent); border: none;
-        border-radius: 4px; width: 32px; height: 32px; padding: 0;
-        display: flex; align-items: center; justify-content: center;
-        cursor: pointer;
-        transition: filter 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
-    }
-    .hist-io-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    @media (hover: hover) {
-        .hist-io-btn:not(:disabled):hover { filter: brightness(1.18); }
-    }
-    .hist-io-btn:active { transform: scale(0.95); }
-    .hist-io-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .hist-status {
-        font-size: 0.75rem; font-weight: 700; color: var(--accent);
-        min-height: 0; overflow: hidden; max-height: 0; opacity: 0;
-        transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
-    }
-    .hist-status.show { max-height: 24px; opacity: 1; margin-top: -4px; }
-    .hist-status.err { color: #ff6666; }
-
     .burger-dropdown { width: 270px; padding: 8px; gap: 4px; }
     .burger-dropdown .menu-item { white-space: nowrap; }
     .menu-item {
@@ -1139,31 +1075,71 @@
     .tut-step { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
     .tut-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); line-height: 1.2; }
     .tut-text { margin: 0; font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); font-weight: 400; white-space: pre-line; }
-    .tut-track { height: 10px; border-radius: 999px; background: var(--menu-item-hover); margin-top: 4px; position: relative; }
-    .tut-fill {
-        --tc1: #36D794; --tc2: #1c9d6c;
-        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-        border-radius: 999px; overflow: hidden;
-        background-color: var(--tc2);
-        background-image: repeating-linear-gradient(-45deg, var(--tc1) 0px, var(--tc1) 4px, var(--tc2) 4px, var(--tc2) 8px);
-        background-size: 11.31px 11.31px;
-        animation: tutBarScroll 2.2s linear infinite;
-        transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    .tut-track {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--tut-track-bg, #123c31);
+        margin-top: 4px;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.5s ease-in-out;
     }
-    .tut-fill.moving { animation-duration: 0.35s; }
-    .tut-root:not(.on) .tut-fill { animation-play-state: paused; }
+    .tut-fill {
+        --tc-top: #7dffbe;
+        --tc-bot: #1ae385;
+        --tc-edge: #10ff92;
+        --tc-glow: rgba(26, 227, 133, 0.55);
+        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--tc-top) 0%, var(--tc-bot) 100%);
+        box-shadow: 0 0 10px var(--tc-glow);
+        transition: width 0.55s ease-in-out, box-shadow 0.5s ease-in-out;
+        overflow: hidden;
+    }
+    .tut-fill::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.22) 0px,
+            rgba(255, 255, 255, 0.22) 6px,
+            transparent 6px,
+            transparent 12px
+        );
+        background-size: 16.97px 16.97px;
+        background-position: var(--stripe-pos, 0px) 0;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.9s ease-in-out;
+    }
+    .tut-fill.complete::before {
+        opacity: 0;
+    }
+    .tut-fill::after {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0;
+        width: 3px;
+        background: var(--tc-edge);
+        transition: opacity 0.3s ease;
+    }
+    .tut-fill.complete::after {
+        opacity: 0;
+    }
     .tut-fill.complete {
+        box-shadow: 0 0 14px 2px var(--tc-glow);
         animation: tutDonePulse 2s ease-in-out infinite;
-        background-image: none; background-color: var(--tc1);
-        overflow: visible;
     }
     @keyframes tutDonePulse {
-        0%, 100% { box-shadow: 0 0 3px 0 rgba(54, 215, 148, 0.12); }
-        50% { box-shadow: 0 0 8px 1px rgba(54, 215, 148, 0.32); }
-    }
-    @keyframes tutBarScroll {
-        0% { background-position: 0 0; }
-        100% { background-position: 11.31px 0; }
+        0%, 100% {
+            box-shadow: 0 0 10px 1px var(--tc-glow), 0 0 20px rgba(97, 253, 169, 0.45);
+            filter: brightness(1);
+        }
+        50% {
+            box-shadow: 0 0 18px 4px var(--tc-glow), 0 0 32px rgba(97, 253, 169, 0.8);
+            filter: brightness(1.15);
+        }
     }
     .tut-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .modal-backdrop:not(.open) *, .modal-backdrop:not(.open) *::before, .modal-backdrop:not(.open) *::after {
@@ -1191,17 +1167,26 @@
     .confirm-text { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
     @media (prefers-reduced-motion: reduce) {
         .tut-spot, .tut-card { transition-duration: 0.01s; }
-        .tut-fill, .tut-fill.moving, .tut-fill.complete { animation: none; transition-duration: 0.01s; }
+        .tut-fill, .tut-fill.complete { animation: none; transition-duration: 0.01s; }
     }
 
     .hist-empty {
         margin: auto; padding: 24px; text-align: center;
         color: var(--text-muted); font-size: 0.85rem; font-weight: 600; line-height: 1.6;
     }
+    .hist-toast {
+        font-size: 0.76rem; font-weight: 700; color: var(--accent);
+        background: rgba(54, 215, 148, 0.1); border-radius: 4px;
+        padding: 8px 12px; text-align: center; flex-shrink: 0;
+        display: none;
+    }
+    .hist-toast.error { color: #ff6666; background: rgba(255, 68, 68, 0.12); }
+    .hist-toast.show { display: block; animation: fadeUp 0.2s ease; }
     .hist-item {
         flex-shrink: 0; display: flex; flex-direction: column;
         background: var(--slider-track); border-radius: 10px; overflow: hidden;
         animation: histIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        contain: layout paint;
     }
     @keyframes histIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     .hist-preview {
@@ -1216,10 +1201,15 @@
         -webkit-user-select: text; user-select: text;
     }
     .hist-list { overflow-x: hidden; }
-    .hist-item.removing { animation: histOut 0.38s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; pointer-events: none; will-change: transform, opacity; }
-    @keyframes histOut { to { transform: translateX(-115%); opacity: 0; } }
+    .hist-item.removing {
+        transform: translate3d(-115%, 0, 0);
+        opacity: 0;
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.24s ease;
+        pointer-events: none;
+        will-change: transform, opacity;
+    }
     @media (prefers-reduced-motion: reduce) {
-        .hist-item.removing { animation-duration: 0.01s; }
+        .hist-item.removing { transition-duration: 0.01s; }
     }
     .hist-time { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
     .hist-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -1255,21 +1245,20 @@
         color: #fff;
         isolation: isolate;
     }
-    .hist-btn.delete::before {
-        content: ''; position: absolute; inset: 0; z-index: 0;
+    .hist-del-progress {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
         background: #61070c;
         transform: scale3d(0, 1, 1);
-        transform-origin: left center;
+        transform-origin: 0 50%;
+        pointer-events: none;
         will-change: transform;
         backface-visibility: hidden;
-        pointer-events: none;
     }
-    .hist-btn.delete.confirming::before {
-        animation: histFill 2s linear forwards;
-    }
-    @keyframes histFill {
-        from { transform: scale3d(0, 1, 1); }
-        to { transform: scale3d(1, 1, 1); }
+    .hist-btn.delete.confirming .hist-del-progress {
+        transform: scale3d(1, 1, 1);
+        transition: transform 2s linear;
     }
 
     @media (max-width: 768px) {
@@ -1441,15 +1430,14 @@
         <div class="modal-header">
             <span class="modal-title">Color History</span>
             <div class="modal-header-actions">
-                <input type="file" id="histImportFile" accept=".txt,text/plain" hidden>
-                <button type="button" class="hist-io-btn" id="histImportBtn" title="Import .txt file" aria-label="Import .txt file">
+                <button type="button" class="modal-header-btn" id="histImportBtn" aria-label="Import colors from .txt" title="Import colors from .txt">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                 </button>
-                <button type="button" class="hist-io-btn" id="histExportBtn" title="Export .txt file" aria-label="Export .txt file">
+                <button type="button" class="modal-header-btn" id="histExportBtn" aria-label="Export colors to .txt" title="Export colors to .txt">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
@@ -1464,7 +1452,8 @@
                 </button>
             </div>
         </div>
-        <div class="hist-status" id="histStatus" role="status" aria-live="polite"></div>
+        <input type="file" id="histFileInput" accept=".txt,text/plain" hidden>
+        <div class="hist-toast" id="histToast"></div>
         <div class="ref-list hist-list" id="histList"></div>
     </div>
 </div>
@@ -1483,30 +1472,6 @@
             </button>
         </div>
         <div class="ref-list" id="refList">
-            <div class="ref-option active" role="button" tabindex="0" data-ref="nothing" aria-label="Nothing">
-                <div class="ref-preview">
-                    <div class="ref-nothing-graphic">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <line x1="5.64" y1="5.64" x2="18.36" y2="18.36"></line>
-                        </svg>
-                    </div>
-                    <span class="ref-label-overlay">Nothing</span>
-                </div>
-                <span class="ref-badge"><span class="ref-badge-text">Active</span></span>
-                <div class="ref-details">
-                    <div class="ref-details-inner">
-                        <div class="ref-title-bottom">Nothing</div>
-                        <p class="ref-desc">No reflection</p>
-                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="ref-option" role="button" tabindex="0" data-ref="garage" aria-label="Garage">
                 <div class="ref-preview">
                     <img src="garage.jpg" alt="Garage" onerror="this.style.display='none'">
@@ -1623,6 +1588,30 @@ Though the vicinity may not be that bad as it is near the famous racetrack.</p>
                         <p class="ref-desc">Murky, dirty, grimy and large, the Underground may be one of Static Nation's weirdest, yet largest place featured. Adapting the design of many well-developed countries, the Underground also features advanced architecture for sewage maintenance.
 
 Despite the fact that it's a dirty place, racers still somehow find a way to get inside the site and race.</p>
+                        <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ref-option active" role="button" tabindex="0" data-ref="nothing" aria-label="Nothing">
+                <div class="ref-preview">
+                    <div class="ref-nothing-graphic">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="5.64" y1="5.64" x2="18.36" y2="18.36"></line>
+                        </svg>
+                    </div>
+                    <span class="ref-label-overlay">Nothing</span>
+                </div>
+                <span class="ref-badge"><span class="ref-badge-text">Active</span></span>
+                <div class="ref-details">
+                    <div class="ref-details-inner">
+                        <div class="ref-title-bottom">Nothing</div>
+                        <p class="ref-desc">No reflection</p>
                         <div class="ref-collapse-bar" title="Collapse" aria-label="Collapse">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15"></polyline>
@@ -1780,6 +1769,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         else i += e.key === 'ArrowDown' ? 1 : -1;
         opts[(i + opts.length) % opts.length].focus();
     });
+
     const hueSlider = document.getElementById('hueSlider');
     const satSlider = document.getElementById('satSlider');
     const briSlider = document.getElementById('briSlider');
@@ -1822,8 +1812,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const histList = document.getElementById('histList');
     const histImportBtn = document.getElementById('histImportBtn');
     const histExportBtn = document.getElementById('histExportBtn');
-    const histImportFile = document.getElementById('histImportFile');
-    const histStatus = document.getElementById('histStatus');
+    const histFileInput = document.getElementById('histFileInput');
+    const histToast = document.getElementById('histToast');
     const pasteInput = document.getElementById('pasteInput');
     const pasteError = document.getElementById('pasteError');
     const modalPasteBtn = document.getElementById('modalPasteBtn');
@@ -1855,6 +1845,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function openBurger() {
         closePaste();
+        closeCopyMenu();
         burgerMenu.classList.add('open');
         menuToggle.classList.add('open');
         menuToggle.setAttribute('aria-expanded', 'true');
@@ -2131,44 +2122,9 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function setRefPlaying(card, on) {
         card.querySelector('.ref-preview').classList.toggle('playing', on);
         card.classList.toggle('is-playing', on);
-        if (on) card.classList.remove('play-fading');
-    }
-
-    function clearRefTimers(card) {
-        clearTimeout(card._lingerTimer);
-        clearTimeout(card._autoPlayTimer);
-        card.classList.remove('play-fading');
-    }
-
-    function playRefVideo(card) {
-        const vid = card.querySelector('.ref-video');
-        if (!vid || card.classList.contains('is-playing')) return;
-        clearRefTimers(card);
-        clearTimeout(vid._resetTimer);
-        try { vid.currentTime = 0; } catch (err) {}
-        setRefPlaying(card, true);
-        const p = vid.play();
-        if (p && p.catch) p.catch(() => setRefPlaying(card, false));
-    }
-
-    function scheduleRefAutoPlay(card) {
-        clearRefTimers(card);
-        const vid = card.querySelector('.ref-video');
-        if (!vid) return;
-        card._lingerTimer = setTimeout(() => {
-            if (card.classList.contains('expanded') && !card.classList.contains('is-playing')) {
-                card.classList.add('play-fading');
-            }
-        }, 700);
-        card._autoPlayTimer = setTimeout(() => {
-            if (card.classList.contains('expanded') && !card.classList.contains('is-playing') && refModal.classList.contains('open')) {
-                playRefVideo(card);
-            }
-        }, 1500);
     }
 
     function stopRefVideo(card) {
-        clearRefTimers(card);
         const vid = card.querySelector('.ref-video');
         if (!vid) return;
         if (vid.paused && !card.classList.contains('is-playing') && vid.currentTime === 0) return;
@@ -2199,7 +2155,12 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            playRefVideo(card);
+            if (card.classList.contains('is-playing')) return;
+            clearTimeout(vid._resetTimer);
+            try { vid.currentTime = 0; } catch (err) {}
+            setRefPlaying(card, true);
+            const p = vid.play();
+            if (p && p.catch) p.catch(() => setRefPlaying(card, false));
         });
 
         btn.addEventListener('keydown', (e) => e.stopPropagation());
@@ -2280,10 +2241,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
             if (wasExpanded) {
                 card.classList.remove('expanded');
-                clearRefTimers(card);
             } else {
                 card.classList.add('expanded');
-                scheduleRefAutoPlay(card);
             }
 
             syncRefVideos();
@@ -2374,10 +2333,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 
-    function extractPaintMode(str) {
-        if (!str) return null;
-        const idx = str.search(/SSR-Paint/i);
-        const prefix = idx > 0 ? str.slice(0, idx) : str;
+    function matchPaintMode(prefix) {
+        if (!prefix) return null;
         const clean = prefix.replace(/[\[\]()]/g, ' ').trim().toLowerCase();
         if (!clean) return null;
         const words = clean.split(/\s+/);
@@ -2394,22 +2351,39 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         if (!s) return null;
 
         if (/SSR-Paint/i.test(s) || /H\s*=/.test(s)) {
-            const hMatch = s.match(/H\s*=\s*([\d.]+)/i);
-            const sMatch = s.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
-            const bMatch = s.match(/B\s*=\s*([\d.]+)/i);
+            let paintMode = null;
+            let codePart = s;
+            const ssrIdx = s.search(/SSR-Paint/i);
+            if (ssrIdx > 0) {
+                paintMode = matchPaintMode(s.slice(0, ssrIdx));
+                codePart = s.slice(ssrIdx).trim();
+            } else if (ssrIdx === -1) {
+                const hIdx = s.search(/H\s*=/i);
+                if (hIdx > 0) {
+                    paintMode = matchPaintMode(s.slice(0, hIdx));
+                    codePart = s.slice(hIdx).trim();
+                }
+            }
+
+            const hMatch = codePart.match(/H\s*=\s*([\d.]+)/i);
+            const sMatch = codePart.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
+            const bMatch = codePart.match(/B\s*=\s*([\d.]+)/i);
             if (!hMatch || !sMatch || !bMatch) return null;
             const result = {
                 type: 'ssr',
-                mode: extractPaintMode(s),
+                paintMode,
+                code: /^SSR-Paint/i.test(codePart)
+                    ? codePart.replace(/^SSR-Paint/i, 'SSR-Paint')
+                    : 'SSR-Paint ' + codePart,
                 h: clamp01(parseFloat(hMatch[1])),
                 s: clamp01(parseFloat(sMatch[1])),
                 b: clamp01(parseFloat(bMatch[1])),
                 metal: null, smooth: null, pearl: null, shift: null
             };
-            const mMatch = s.match(/M\s*=\s*([\d.]+)/i);
-            const smMatch = s.match(/Sm\s*=\s*([\d.]+)/i);
-            const pMatch = s.match(/P\s*=\s*([\d.]+)/i);
-            const csMatch = s.match(/Cs\s*=\s*([\d.]+)/i);
+            const mMatch = codePart.match(/M\s*=\s*([\d.]+)/i);
+            const smMatch = codePart.match(/Sm\s*=\s*([\d.]+)/i);
+            const pMatch = codePart.match(/P\s*=\s*([\d.]+)/i);
+            const csMatch = codePart.match(/Cs\s*=\s*([\d.]+)/i);
             if (mMatch) result.metal = clamp01(parseFloat(mMatch[1]));
             if (smMatch) result.smooth = clamp01(parseFloat(smMatch[1]));
             if (pMatch) result.pearl = clamp01(parseFloat(pMatch[1]));
@@ -2732,9 +2706,9 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         satSlider.value = parsed.s;
         briSlider.value = parsed.b;
 
-        const hasMaterial = parsed.metal !== null || parsed.smooth !== null ||
-                            parsed.pearl !== null || parsed.shift !== null;
-        const explicitMode = parsed.mode && PAINT_TYPES.some(t => t.mode === parsed.mode) ? parsed.mode : null;
+        const hasFullCustom = parsed.metal !== null || parsed.smooth !== null || parsed.pearl !== null;
+        const hasShiftOnly = !hasFullCustom && parsed.shift !== null;
+        const explicitMode = parsed.paintMode && PAINT_TYPES.some(t => t.mode === parsed.paintMode) ? parsed.paintMode : null;
 
         if (explicitMode) {
             currentMode = explicitMode;
@@ -2743,14 +2717,16 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             if (parsed.pearl !== null) pearlSlider.value = parsed.pearl;
             if (parsed.shift !== null) shiftSlider.value = parsed.shift;
             updateVisibility();
-        } else if (hasMaterial) {
-            const isPearlOnly = parsed.metal === null && parsed.smooth === null &&
-                                parsed.pearl === null && parsed.shift !== null;
-            currentMode = isPearlOnly ? 'pearlescent' : 'custom';
+        } else if (hasFullCustom) {
+            currentMode = 'custom';
             if (parsed.metal !== null) metalSlider.value = parsed.metal;
             if (parsed.smooth !== null) smoothSlider.value = parsed.smooth;
             if (parsed.pearl !== null) pearlSlider.value = parsed.pearl;
             if (parsed.shift !== null) shiftSlider.value = parsed.shift;
+            updateVisibility();
+        } else if (hasShiftOnly) {
+            currentMode = 'pearlescent';
+            shiftSlider.value = parsed.shift;
             updateVisibility();
         } else if (parsed.type === 'ssr') {
             currentMode = 'solid';
@@ -2763,6 +2739,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function openPaste() {
         closeBurger();
+        closeCopyMenu();
         pasteDropdown.classList.add('open');
         pasteToggle.classList.add('open');
         pasteInput.value = '';
@@ -2966,94 +2943,14 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function addHistory(code, mode) {
         const parsed = parseColorInput(code);
         if (!parsed || parsed.type !== 'ssr') return;
-        const idx = code.search(/SSR-Paint/i);
-        const cleanCode = idx >= 0 ? code.slice(idx).trim() : code.trim();
-        const resolvedMode = mode || parsed.mode || 'solid';
-        colorHistory = colorHistory.filter(h => !(h.code === cleanCode && h.mode === resolvedMode));
-        colorHistory.unshift({ code: cleanCode, mode: resolvedMode, ts: Date.now() });
+        const cleanCode = parsed.code || code.trim();
+        const finalMode = parsed.paintMode || mode || 'solid';
+        colorHistory = colorHistory.filter(h => !(h.code === cleanCode && h.mode === finalMode));
+        colorHistory.unshift({ code: cleanCode, mode: finalMode, ts: Date.now() });
         if (colorHistory.length > HIST_MAX) colorHistory.length = HIST_MAX;
         saveHistory();
         if (histModal.classList.contains('open')) renderHistory();
     }
-
-    let histStatusTimer;
-    function showHistStatus(msg, isError = false) {
-        histStatus.textContent = msg;
-        histStatus.classList.toggle('err', isError);
-        histStatus.classList.add('show');
-        clearTimeout(histStatusTimer);
-        histStatusTimer = setTimeout(() => {
-            histStatus.classList.remove('show');
-        }, 3000);
-    }
-
-    function exportHistoryTxt() {
-        if (!colorHistory.length) return;
-        const lines = colorHistory.map(entry => `${modeLabel(entry)} ${entry.code}`);
-        const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateTag = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `ssr-paint-history-${dateTag}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showHistStatus(`Exported ${colorHistory.length} color${colorHistory.length === 1 ? '' : 's'}.`);
-    }
-
-    function importHistoryTxt(content) {
-        const lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const valid = [];
-        for (const line of lines) {
-            const parsed = parseColorInput(line);
-            if (!parsed || parsed.type !== 'ssr') continue;
-            const ssrIdx = line.search(/SSR-Paint/i);
-            const cleanCode = ssrIdx >= 0 ? line.slice(ssrIdx).trim() : formatOutput(
-                parsed.mode || 'solid', parsed.h, parsed.s, parsed.b,
-                parsed.metal ?? 0, parsed.smooth ?? 0, parsed.pearl ?? 0, parsed.shift ?? 0
-            );
-            let mode = parsed.mode;
-            if (!mode) {
-                const hasCustom = parsed.metal !== null || parsed.smooth !== null || parsed.pearl !== null;
-                if (hasCustom) mode = 'custom';
-                else if (parsed.shift !== null) mode = 'pearlescent';
-                else mode = 'solid';
-            }
-            valid.push({ code: cleanCode, mode });
-        }
-
-        if (!valid.length) {
-            showHistStatus('No valid SSR-Paint entries found in file.', true);
-            return;
-        }
-
-        const baseTs = Date.now();
-        for (let i = valid.length - 1; i >= 0; i--) {
-            const item = valid[i];
-            colorHistory = colorHistory.filter(h => !(h.code === item.code && h.mode === item.mode));
-            colorHistory.unshift({ code: item.code, mode: item.mode, ts: baseTs - i });
-        }
-        if (colorHistory.length > HIST_MAX) colorHistory.length = HIST_MAX;
-        saveHistory();
-        renderHistory();
-        showHistStatus(`Imported ${valid.length} color${valid.length === 1 ? '' : 's'}.`);
-    }
-
-    histExportBtn.addEventListener('click', exportHistoryTxt);
-    histImportBtn.addEventListener('click', () => {
-        histImportFile.value = '';
-        histImportFile.click();
-    });
-    histImportFile.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => importHistoryTxt(String(reader.result || ''));
-        reader.onerror = () => showHistStatus('Could not read the selected file.', true);
-        reader.readAsText(file);
-    });
 
     function timeAgo(ts) {
         const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
@@ -3118,7 +3015,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function modeLabel(entry) {
         const t = PAINT_TYPES.find(x => x.mode === entry.mode);
-        return t ? t.name : 'Color';
+        return t ? t.name : 'Solid';
     }
 
     function copyText(text, cb) {
@@ -3132,12 +3029,10 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function loadHistoryEntry(entry) {
         const parsed = parseColorInput(entry.code);
         if (!parsed) return;
-        applyParsedColor(parsed);
-        if (entry.mode && entry.mode !== currentMode && PAINT_TYPES.some(t => t.mode === entry.mode)) {
-            currentMode = entry.mode;
-            updateVisibility();
-            draw();
+        if (entry.mode && PAINT_TYPES.some(t => t.mode === entry.mode)) {
+            parsed.paintMode = entry.mode;
         }
+        applyParsedColor(parsed);
     }
 
     const HIST_ICONS = {
@@ -3149,40 +3044,125 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     };
 
     function setHistIcon(btn, icon, label) {
-        const svgEl = btn.firstElementChild;
-        if (svgEl && svgEl.tagName === 'svg') {
-            svgEl.innerHTML = HIST_ICONS[icon];
-        } else {
-            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HIST_ICONS[icon] + '</svg>';
+        let svg = btn.querySelector('svg');
+        if (!svg) {
+            svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2.2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('aria-hidden', 'true');
+            btn.appendChild(svg);
         }
+        svg.innerHTML = HIST_ICONS[icon];
         btn.setAttribute('aria-label', label);
         btn.title = label;
     }
 
     function swipeOut(item, done) {
         let finished = false;
+        const h = item.offsetHeight;
         const collapse = () => {
             if (finished) return;
             finished = true;
-            const h = item.offsetHeight;
-            item.style.height = h + 'px';
+            item.style.maxHeight = h + 'px';
             item.style.overflow = 'hidden';
-            item.style.transition = 'height 0.25s ease, padding 0.25s ease, margin 0.25s ease';
-            void item.offsetHeight;
-            item.style.height = '0px';
-            item.style.paddingTop = '0px';
-            item.style.paddingBottom = '0px';
-            item.style.marginBottom = '-10px';
-            setTimeout(() => { item.remove(); done(); }, 270);
+            requestAnimationFrame(() => {
+                item.style.transition = 'max-height 0.22s ease, margin-bottom 0.22s ease';
+                item.style.maxHeight = '0px';
+                item.style.marginBottom = '-10px';
+                setTimeout(() => { item.remove(); done(); }, 230);
+            });
         };
-        item.classList.add('removing');
-        item.addEventListener('animationend', collapse, { once: true });
-        setTimeout(collapse, 500);
+        requestAnimationFrame(() => {
+            item.classList.add('removing');
+        });
+        setTimeout(collapse, 270);
     }
+
+    let toastTimer;
+    function showHistToast(msg, isError = false) {
+        clearTimeout(toastTimer);
+        histToast.textContent = msg;
+        histToast.classList.toggle('error', isError);
+        histToast.classList.add('show');
+        toastTimer = setTimeout(() => {
+            histToast.classList.remove('show');
+        }, 2800);
+    }
+
+    histExportBtn.addEventListener('click', () => {
+        if (!colorHistory.length) {
+            showHistToast('No colors in history to export.', true);
+            return;
+        }
+        const lines = colorHistory.map(entry => {
+            const typeName = modeLabel(entry);
+            return `${typeName} ${entry.code}`;
+        });
+        const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `ssr-paint-history-${stamp}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showHistToast(`Exported ${colorHistory.length} color${colorHistory.length === 1 ? '' : 's'}.`);
+    });
+
+    histImportBtn.addEventListener('click', () => {
+        histFileInput.value = '';
+        histFileInput.click();
+    });
+
+    histFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const imported = [];
+            for (const line of rawLines) {
+                const parsed = parseColorInput(line);
+                if (!parsed || parsed.type !== 'ssr') continue;
+                let inferredMode = parsed.paintMode;
+                if (!inferredMode) {
+                    if (parsed.metal !== null || parsed.smooth !== null || parsed.pearl !== null) {
+                        inferredMode = 'custom';
+                    } else if (parsed.shift !== null) {
+                        inferredMode = 'pearlescent';
+                    } else {
+                        inferredMode = 'solid';
+                    }
+                }
+                imported.push({ code: parsed.code, mode: inferredMode });
+            }
+            if (!imported.length) {
+                showHistToast('No valid SSR-Paint codes found in file.', true);
+                return;
+            }
+            const now = Date.now();
+            for (let i = imported.length - 1; i >= 0; i--) {
+                const item = imported[i];
+                colorHistory = colorHistory.filter(h => !(h.code === item.code && h.mode === item.mode));
+                colorHistory.unshift({ code: item.code, mode: item.mode, ts: now });
+            }
+            if (colorHistory.length > HIST_MAX) colorHistory.length = HIST_MAX;
+            saveHistory();
+            renderHistory();
+            showHistToast(`Imported ${imported.length} color${imported.length === 1 ? '' : 's'}.`);
+        } catch (err) {
+            showHistToast('Could not read the selected file.', true);
+        }
+    });
 
     function renderHistory() {
         histList.innerHTML = '';
-        histExportBtn.disabled = !colorHistory.length;
         if (!colorHistory.length) {
             const empty = document.createElement('div');
             empty.className = 'hist-empty';
@@ -3192,6 +3172,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             return;
         }
 
+        const frag = document.createDocumentFragment();
         colorHistory.forEach(entry => {
             const item = document.createElement('div');
             item.className = 'hist-item';
@@ -3205,7 +3186,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
                         '<button type="button" class="hist-btn load"></button>' +
                         '<button type="button" class="hist-btn copy"></button>' +
                         '<button type="button" class="hist-btn copy-prefix"></button>' +
-                        '<button type="button" class="hist-btn delete"></button>' +
+                        '<button type="button" class="hist-btn delete"><span class="hist-del-progress" aria-hidden="true"></span></button>' +
                     '</div>' +
                 '</div>';
             item.querySelector('.hist-preview').style.background = swatchStyle(entry);
@@ -3247,29 +3228,34 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             });
 
             let confirmTimer;
+            let isConfirming = false;
             function resetDelete() {
                 clearTimeout(confirmTimer);
+                isConfirming = false;
                 delBtn.classList.remove('confirming');
                 setHistIcon(delBtn, 'trash', 'Delete color');
             }
             delBtn.addEventListener('click', () => {
-                if (!delBtn.classList.contains('confirming')) {
+                if (!isConfirming) {
+                    isConfirming = true;
                     setHistIcon(delBtn, 'check', 'Sure? Press again to delete this color');
-                    delBtn.classList.add('confirming');
+                    requestAnimationFrame(() => {
+                        if (isConfirming) delBtn.classList.add('confirming');
+                    });
                     confirmTimer = setTimeout(resetDelete, 2000);
                     return;
                 }
                 clearTimeout(confirmTimer);
                 colorHistory = colorHistory.filter(h => h !== entry);
                 saveHistory();
-                histExportBtn.disabled = !colorHistory.length;
                 swipeOut(item, () => {
                     if (!colorHistory.length) renderHistory(); else updateHistFade();
                 });
             });
 
-            histList.appendChild(item);
+            frag.appendChild(item);
         });
+        histList.appendChild(frag);
         updateHistFade();
     }
 
@@ -3286,7 +3272,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function openHist() {
         closePaste();
-        histStatus.classList.remove('show');
+        histToast.classList.remove('show');
         renderHistory();
         histModal.classList.add('open');
         requestAnimationFrame(updateHistFade);
@@ -3294,7 +3280,6 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function closeHist() {
         histModal.classList.remove('open');
-        histStatus.classList.remove('show');
         histList.scrollTop = 0;
     }
 
@@ -3313,6 +3298,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const tutStepEl = document.getElementById('tutStep');
     const tutTitleEl = document.getElementById('tutTitle');
     const tutTextEl = document.getElementById('tutText');
+    const tutTrack = document.querySelector('.tut-track');
     const tutFill = document.getElementById('tutFill');
     const tutSkip = document.getElementById('tutSkip');
     const tutBack = document.getElementById('tutBack');
@@ -3343,7 +3329,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         {
             target: ['.output-row'],
             title: 'Color code',
-            text: "Your color code lives here and updates as you work. Tap the copy button on the right to grab it. Every code you copy is saved for later."
+            text: "Your color code lives here and updates as you work. Tap the copy button on the right to grab it, or tap the dots next to it to copy with the paint type included. Every code you copy is saved for later."
         },
         {
             target: ['#pasteToggle'],
@@ -3377,6 +3363,39 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     let tutIdx = 0;
     let tutActive = false;
     let tutTargetEls = [];
+    let tutStripePos = 0;
+    let tutStripeBoost = 0;
+    let tutStripeLastTime = 0;
+    let tutStripeRaf = 0;
+
+    function tickTutStripes(now) {
+        if (!tutActive) {
+            tutStripeRaf = 0;
+            tutStripeLastTime = 0;
+            return;
+        }
+        tutStripeRaf = requestAnimationFrame(tickTutStripes);
+        if (reduceMotionQuery.matches) return;
+        if (!tutStripeLastTime) tutStripeLastTime = now;
+        const dt = Math.min(0.1, (now - tutStripeLastTime) / 1000);
+        tutStripeLastTime = now;
+
+        const baseSpeed = 21.21;
+        let boostSpeed = 0;
+        if (tutStripeBoost > 0) {
+            const elapsed = now - tutStripeBoost;
+            const duration = 550;
+            if (elapsed < duration) {
+                const t = elapsed / duration;
+                boostSpeed = 95 * Math.sin(Math.PI * t);
+            } else {
+                tutStripeBoost = 0;
+            }
+        }
+
+        tutStripePos = (tutStripePos + (baseSpeed + boostSpeed) * dt) % 16.97;
+        tutFill.style.setProperty('--stripe-pos', tutStripePos.toFixed(2) + 'px');
+    }
 
     function tutSeen() {
         try { return localStorage.getItem(TUT_KEY) === '1'; } catch (e) { return false; }
@@ -3432,16 +3451,35 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutCard.style.top = Math.round(Math.max(edge, top)) + 'px';
     }
 
-    const TUT_GREEN = ['rgb(54,215,148)', 'rgb(28,157,108)'];
-    const TUT_ORANGE = ['rgb(255,159,28)', 'rgb(201,122,14)'];
-    const TUT_RED = ['rgb(255,77,77)', 'rgb(179,22,31)'];
-    let tutMoveTimer = null;
+    const TUT_SCHEMES = {
+        low: {
+            top: '#7dffbe',
+            bot: '#1ae385',
+            edge: '#10ff92',
+            glow: 'rgba(26, 227, 133, 0.45)',
+            track: '#123c31'
+        },
+        medium: {
+            top: '#ffe259',
+            bot: '#ffa300',
+            edge: '#ffbe0b',
+            glow: 'rgba(255, 163, 0, 0.45)',
+            track: '#3d2a05'
+        },
+        high: {
+            top: '#ff704d',
+            bot: '#e62200',
+            edge: '#ff3300',
+            glow: 'rgba(255, 51, 0, 0.45)',
+            track: '#3d1108'
+        }
+    };
 
     function tutBarColors(step) {
-        if (step <= 3) return TUT_GREEN;
-        if (step <= 6) return TUT_ORANGE;
-        if (step <= 9) return TUT_RED;
-        return TUT_GREEN;
+        if (step <= 3) return TUT_SCHEMES.low;
+        if (step <= 6) return TUT_SCHEMES.medium;
+        if (step <= 9) return TUT_SCHEMES.high;
+        return TUT_SCHEMES.low;
     }
 
     function tutRender() {
@@ -3452,14 +3490,14 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         tutTitleEl.textContent = step.title;
         tutTextEl.textContent = step.text;
         const prog = (tutIdx + 1) / TUT_STEPS.length;
-        const cols = tutBarColors(tutIdx + 1);
+        const scheme = tutBarColors(tutIdx + 1);
         tutFill.style.width = (prog * 100) + '%';
-        tutFill.style.setProperty('--tc1', cols[0]);
-        tutFill.style.setProperty('--tc2', cols[1]);
+        tutFill.style.setProperty('--tc-top', scheme.top);
+        tutFill.style.setProperty('--tc-bot', scheme.bot);
+        tutFill.style.setProperty('--tc-edge', scheme.edge);
+        tutFill.style.setProperty('--tc-glow', scheme.glow);
+        tutTrack.style.setProperty('--tut-track-bg', scheme.track);
         tutFill.classList.toggle('complete', prog >= 1);
-        tutFill.classList.add('moving');
-        clearTimeout(tutMoveTimer);
-        tutMoveTimer = setTimeout(() => tutFill.classList.remove('moving'), 650);
         tutBack.hidden = tutIdx === 0;
         tutSkip.hidden = last;
         tutNext.textContent = last ? 'Done' : (tutIdx === 0 ? "Let's go" : 'Next');
@@ -3490,15 +3528,22 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         closeHist();
         closeRef();
         closePaintSelect();
+        closeCopyMenu();
         tutIdx = 0;
         tutActive = true;
         tutMarkSeen();
         tutRoot.classList.add('on');
+        tutStripeLastTime = 0;
+        if (!tutStripeRaf) tutStripeRaf = requestAnimationFrame(tickTutStripes);
         tutRender();
     }
 
     function endTutorial() {
         tutActive = false;
+        if (tutStripeRaf) {
+            cancelAnimationFrame(tutStripeRaf);
+            tutStripeRaf = 0;
+        }
         tutMarkSeen();
         tutCard.classList.remove('show');
         tutRoot.classList.remove('on');
@@ -3509,10 +3554,15 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     tutNext.addEventListener('click', () => {
         if (tutIdx >= TUT_STEPS.length - 1) { endTutorial(); return; }
         tutIdx++;
+        tutStripeBoost = performance.now();
         tutRender();
     });
     tutBack.addEventListener('click', () => {
-        if (tutIdx > 0) { tutIdx--; tutRender(); }
+        if (tutIdx > 0) {
+            tutIdx--;
+            tutStripeBoost = performance.now();
+            tutRender();
+        }
     });
     tutSkip.addEventListener('click', endTutorial);
 
