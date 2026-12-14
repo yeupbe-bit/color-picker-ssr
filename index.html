@@ -409,7 +409,38 @@
         opacity: 0;
         visibility: hidden;
         transform: scale(0.85);
-        transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s ease, visibility 0s linear 0.3s;
+        transition: opacity 0.85s ease, transform 0.4s ease, color 0.2s ease, visibility 0s linear 0.85s;
+    }
+
+    .ref-option.expanded .ref-play {
+        opacity: 0.78;
+        visibility: visible;
+        transform: none;
+        transition: opacity 0.35s ease 0.12s, transform 0.35s ease 0.12s, color 0.2s ease, visibility 0s linear 0s;
+    }
+
+    .ref-option.expanded.play-fading .ref-play {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.9s ease, transform 0.4s ease, color 0.2s ease;
+    }
+
+    @media (hover: hover) {
+        .ref-option.expanded:not(.play-fading) .ref-preview:not(.playing) .ref-play:hover {
+            opacity: 1;
+            color: #fff;
+            transform: scale(1.1);
+        }
+    }
+
+    .ref-play:active { transform: scale(0.92); }
+    .ref-play svg { width: 15px; height: 15px; display: block; }
+    .ref-preview.playing .ref-play {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: scale(0.85);
+        transition: opacity 0.75s ease, transform 0.4s ease, visibility 0s linear 0.75s;
     }
 
     .ref-option.expanded .ref-play {
@@ -2100,9 +2131,44 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     function setRefPlaying(card, on) {
         card.querySelector('.ref-preview').classList.toggle('playing', on);
         card.classList.toggle('is-playing', on);
+        if (on) card.classList.remove('play-fading');
+    }
+
+    function clearRefTimers(card) {
+        clearTimeout(card._lingerTimer);
+        clearTimeout(card._autoPlayTimer);
+        card.classList.remove('play-fading');
+    }
+
+    function playRefVideo(card) {
+        const vid = card.querySelector('.ref-video');
+        if (!vid || card.classList.contains('is-playing')) return;
+        clearRefTimers(card);
+        clearTimeout(vid._resetTimer);
+        try { vid.currentTime = 0; } catch (err) {}
+        setRefPlaying(card, true);
+        const p = vid.play();
+        if (p && p.catch) p.catch(() => setRefPlaying(card, false));
+    }
+
+    function scheduleRefAutoPlay(card) {
+        clearRefTimers(card);
+        const vid = card.querySelector('.ref-video');
+        if (!vid) return;
+        card._lingerTimer = setTimeout(() => {
+            if (card.classList.contains('expanded') && !card.classList.contains('is-playing')) {
+                card.classList.add('play-fading');
+            }
+        }, 700);
+        card._autoPlayTimer = setTimeout(() => {
+            if (card.classList.contains('expanded') && !card.classList.contains('is-playing') && refModal.classList.contains('open')) {
+                playRefVideo(card);
+            }
+        }, 1500);
     }
 
     function stopRefVideo(card) {
+        clearRefTimers(card);
         const vid = card.querySelector('.ref-video');
         if (!vid) return;
         if (vid.paused && !card.classList.contains('is-playing') && vid.currentTime === 0) return;
@@ -2133,12 +2199,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (card.classList.contains('is-playing')) return;
-            clearTimeout(vid._resetTimer);
-            try { vid.currentTime = 0; } catch (err) {}
-            setRefPlaying(card, true);
-            const p = vid.play();
-            if (p && p.catch) p.catch(() => setRefPlaying(card, false));
+            playRefVideo(card);
         });
 
         btn.addEventListener('keydown', (e) => e.stopPropagation());
@@ -2219,8 +2280,10 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
             if (wasExpanded) {
                 card.classList.remove('expanded');
+                clearRefTimers(card);
             } else {
                 card.classList.add('expanded');
+                scheduleRefAutoPlay(card);
             }
 
             syncRefVideos();
