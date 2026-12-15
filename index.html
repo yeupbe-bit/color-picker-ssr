@@ -1134,19 +1134,34 @@
     .tut-spot {
         position: fixed; left: 0; top: 0; width: 0; height: 0;
         border-radius: 6px; pointer-events: none;
+        will-change: transform, width, height;
+        backface-visibility: hidden;
         box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.82), 0 0 0 2px var(--accent);
+    }
+    .tut-spot.glide {
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-radius 0.3s ease,
+                    box-shadow 0.3s ease;
     }
     .tut-spot.none { box-shadow: 0 0 0 9999px rgba(3, 7, 10, 0.86); border-radius: 0; }
     .tut-card {
-        position: fixed; left: 16px; top: 16px;
+        position: fixed; left: 0; top: 0;
         width: min(340px, calc(100vw - 32px));
         background: var(--modal-bg); border-radius: 5px; padding: 24px 22px 20px;
         box-shadow: 0 14px 40px var(--shadow);
         display: flex; flex-direction: column; gap: 12px;
-        opacity: 0; transform: translateY(8px);
-        transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity: 0;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+        contain: layout style;
+        transition: opacity 0.25s ease;
     }
-    .tut-card.show { opacity: 1; transform: none; }
+    .tut-card.show { opacity: 1; }
+    .tut-card.glide {
+        transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .tut-step { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
     .tut-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); line-height: 1.2; }
     .tut-text { margin: 0; font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); font-weight: 400; white-space: pre-line; }
@@ -1241,7 +1256,7 @@
     .confirm-modal { max-width: 380px; gap: 14px; }
     .confirm-text { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
     @media (prefers-reduced-motion: reduce) {
-        .tut-spot, .tut-card { transition-duration: 0.01s; }
+        .tut-spot, .tut-spot.glide, .tut-card, .tut-card.glide { transition-duration: 0.01s; }
         .tut-fill, .tut-fill.complete { animation: none; transition-duration: 0.01s; }
     }
 
@@ -1277,13 +1292,53 @@
     }
     .hist-list { overflow-x: hidden; }
     .tmpl-item {
-        flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
-        padding: 10px 4px;
+        flex-shrink: 0; display: flex; flex-direction: column;
+        padding: 8px 4px;
     }
-    .tmpl-item:has(.tmpl-swatches) { padding-bottom: 0; margin-bottom: -8px; gap: 12px; }
+    .tmpl-header {
+        display: inline-flex; align-items: center; gap: 8px;
+        align-self: flex-start;
+        background: transparent; border: none; padding: 2px 0; margin: 0;
+        cursor: pointer; text-align: left;
+        transition: opacity 0.18s ease, transform 0.12s ease;
+    }
+    @media (hover: hover) {
+        .tmpl-header:hover { opacity: 0.85; }
+    }
+    .tmpl-header:active { transform: scale(0.985); }
     .tmpl-name {
         font-size: 0.95rem; font-weight: 800; color: var(--accent);
         text-transform: uppercase; letter-spacing: 1px;
+    }
+    .tmpl-chevron {
+        width: 15px; height: 15px; color: var(--accent); flex-shrink: 0;
+        opacity: 0.85;
+        transform: rotate(-90deg);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tmpl-item.expanded .tmpl-chevron {
+        transform: rotate(0deg);
+    }
+    .tmpl-collapse {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tmpl-item.expanded .tmpl-collapse {
+        grid-template-rows: 1fr;
+    }
+    .tmpl-collapse-inner {
+        overflow: hidden;
+        padding-top: 0;
+        opacity: 0;
+        transition: padding-top 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .tmpl-item.expanded .tmpl-collapse-inner {
+        padding-top: 10px;
+        opacity: 1;
+    }
+    .tmpl-item.expanded:has(.tmpl-swatches) {
+        padding-bottom: 2px;
     }
     .tmpl-swatches {
         display: flex; flex-wrap: nowrap; gap: 2px; padding: 0;
@@ -1662,7 +1717,7 @@
                 <div class="tmpl-swatches" id="tmplDajiban"></div>
             </div>
             <div class="tmpl-item">
-                <div class="tmpl-name">TAIKYU Hunter</div>
+                <div class="tmpl-name">TAIKYU Hunter 80</div>
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
             <div class="tmpl-item">
@@ -1672,6 +1727,22 @@
             <div class="tmpl-item">
                 <div class="tmpl-name">TAIKYU Runner Kaminari</div>
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">WOLFBURG Eagle</div>
+                <div class="tmpl-swatches" id="tmplEagle"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">ARMAND Talbot</div>
+                <div class="tmpl-swatches" id="tmplTalbot"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">ROTO CCXL</div>
+                <div class="tmpl-swatches" id="tmplCcxl"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">KORUKU Kazoku</div>
+                <div class="tmpl-swatches" id="tmplKazoku"></div>
             </div>
             <div class="tmpl-item">
                 <div class="tmpl-name">KORUKU Kumo</div>
@@ -1690,8 +1761,16 @@
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
             <div class="tmpl-item">
-                <div class="tmpl-name">SAKURAI BN1</div>
+                <div class="tmpl-name">SAKURAI HORIZON BN1</div>
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">FALCO Burro</div>
+                <div class="tmpl-swatches" id="tmplBurro"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">YAMAUCHI Chival</div>
+                <div class="tmpl-swatches" id="tmplChival"></div>
             </div>
             <div class="tmpl-item">
                 <div class="tmpl-name">SAKURAI Warbler</div>
@@ -1706,6 +1785,14 @@
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
             <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI HORIZON BN2</div>
+                <div class="tmpl-swatches" id="tmplBn2"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">YAMAUCHI Veil</div>
+                <div class="tmpl-swatches" id="tmplVeil"></div>
+            </div>
+            <div class="tmpl-item">
                 <div class="tmpl-name">BOKUSA BRC</div>
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
@@ -1714,7 +1801,7 @@
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
             <div class="tmpl-item">
-                <div class="tmpl-name">SAKURAI BN4</div>
+                <div class="tmpl-name">SAKURAI HORIZON BN4</div>
                 <div class="tmpl-empty">Nothing here for now, come back later</div>
             </div>
             <div class="tmpl-item">
@@ -2211,10 +2298,114 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         { name: "White", hex: "#FFFFFF", code: "SSR-Paint H=0.000 S=0.000 V=1.000" }
     ];
 
+    const BN2_COLORS = [
+        { name: "Gun Gray Metallic", hex: "#383C42", code: "SSR-Paint H=0.600 S=0.152 V=0.259" },
+        { name: "Crystal White", hex: "#F2F4F7", code: "SSR-Paint H=0.600 S=0.020 V=0.969" },
+        { name: "Black Pearl Metallic", hex: "#141619", code: "SSR-Paint H=0.600 S=0.200 V=0.098" },
+        { name: "Spark Silver Metallic", hex: "#A8AEB5", code: "SSR-Paint H=0.590 S=0.072 V=0.710" },
+        { name: "Red Pearl Metallic", hex: "#8B1E24", code: "SSR-Paint H=0.991 S=0.784 V=0.545" },
+        { name: "Dark Blue Pearl", hex: "#192A48", code: "SSR-Paint H=0.607 S=0.653 V=0.282" },
+        { name: "Jet Silver Metallic", hex: "#828890", code: "SSR-Paint H=0.595 S=0.097 V=0.565" },
+        { name: "Grayish Blue Pearl", hex: "#435568", code: "SSR-Paint H=0.586 S=0.356 V=0.408" },
+        { name: "Dark Green Metallic", hex: "#1B332A", code: "SSR-Paint H=0.438 S=0.471 V=0.200" },
+        { name: "White Pearl", hex: "#EAECE8", code: "SSR-Paint H=0.250 S=0.017 V=0.925" }
+    ];
+
+    const EAGLE_COLORS = [
+        { name: "Tornado Red", hex: "#C81D25", code: "SSR-Paint H=0.992 S=0.855 V=0.784" },
+        { name: "Alpine White", hex: "#F4F5F0", code: "SSR-Paint H=0.200 S=0.020 V=0.961" },
+        { name: "Black", hex: "#121316", code: "SSR-Paint H=0.625 S=0.182 V=0.086" },
+        { name: "Oak Green Metallic", hex: "#1F3B2C", code: "SSR-Paint H=0.411 S=0.475 V=0.231" },
+        { name: "Royal Blue Metallic", hex: "#1E3A6E", code: "SSR-Paint H=0.608 S=0.727 V=0.431" },
+        { name: "Atlas Gray Metallic", hex: "#5A6066", code: "SSR-Paint H=0.583 S=0.118 V=0.400" },
+        { name: "Diamond Silver Metallic", hex: "#B5BBC0", code: "SSR-Paint H=0.576 S=0.057 V=0.753" },
+        { name: "Helios Blue Metallic", hex: "#284E82", code: "SSR-Paint H=0.596 S=0.692 V=0.510" },
+        { name: "Mars Red", hex: "#B82925", code: "SSR-Paint H=0.005 S=0.799 V=0.722" },
+        { name: "Bright Blue Metallic", hex: "#2A6FA8", code: "SSR-Paint H=0.575 S=0.750 V=0.659" }
+    ];
+
+    const VEIL_COLORS = [
+        { name: "Monarch Green Pearl", hex: "#1B4436", code: "SSR-Paint H=0.443 S=0.603 V=0.267" },
+        { name: "Barcelona Red Pearl", hex: "#9E1B24", code: "SSR-Paint H=0.988 S=0.829 V=0.620" },
+        { name: "Northstar White", hex: "#F3F4F2", code: "SSR-Paint H=0.250 S=0.008 V=0.957" },
+        { name: "Kalapana Black", hex: "#141518", code: "SSR-Paint H=0.625 S=0.167 V=0.094" },
+        { name: "Minden Silver Pearl", hex: "#9EA4AA", code: "SSR-Paint H=0.583 S=0.071 V=0.667" },
+        { name: "Magenta Gray Pearl", hex: "#4D464E", code: "SSR-Paint H=0.812 S=0.103 V=0.306" },
+        { name: "Papaya Orange", hex: "#D65A24", code: "SSR-Paint H=0.051 S=0.832 V=0.839" },
+        { name: "Solar Yellow", hex: "#E5B818", code: "SSR-Paint H=0.130 S=0.895 V=0.898" },
+        { name: "Monaco Blue Pearl", hex: "#24437A", code: "SSR-Paint H=0.607 S=0.705 V=0.478" },
+        { name: "Cayenne Red Pearl", hex: "#8A2424", code: "SSR-Paint H=0.000 S=0.739 V=0.541" }
+    ];
+
+    const BURRO_COLORS = [
+        { name: "Performance Red", hex: "#C81D1E", code: "SSR-Paint H=0.999 S=0.855 V=0.784" },
+        { name: "Vibrant Red", hex: "#D42622", code: "SSR-Paint H=0.004 S=0.840 V=0.831" },
+        { name: "Crystal White", hex: "#F4F5F6", code: "SSR-Paint H=0.583 S=0.012 V=0.965" },
+        { name: "Rio Red", hex: "#A81C22", code: "SSR-Paint H=0.993 S=0.833 V=0.659" },
+        { name: "Black", hex: "#121214", code: "SSR-Paint H=0.667 S=0.100 V=0.078" },
+        { name: "Teal Metallic", hex: "#1B5E63", code: "SSR-Paint H=0.512 S=0.727 V=0.388" },
+        { name: "Laser Red Metallic", hex: "#9B1B26", code: "SSR-Paint H=0.986 S=0.826 V=0.608" },
+        { name: "Bright Atlantic Blue", hex: "#1F5EA8", code: "SSR-Paint H=0.590 S=0.815 V=0.659" },
+        { name: "Competition Orange", hex: "#E04E18", code: "SSR-Paint H=0.045 S=0.893 V=0.878" },
+        { name: "Mystichrome", hex: "#384E68", code: "SSR-Paint H=0.590 S=0.462 V=0.408" }
+    ];
+
+    const TALBOT_COLORS = [
+        { name: "Vallelunga Red", hex: "#C92324", code: "SSR-Paint H=0.999 S=0.826 V=0.788" },
+        { name: "Meije White", hex: "#F2F2EE", code: "SSR-Paint H=0.167 S=0.017 V=0.949" },
+        { name: "Graphite Gray Metallic", hex: "#45484C", code: "SSR-Paint H=0.595 S=0.092 V=0.298" },
+        { name: "Onyx Black", hex: "#141517", code: "SSR-Paint H=0.611 S=0.130 V=0.090" },
+        { name: "Miami Blue", hex: "#1C5A99", code: "SSR-Paint H=0.584 S=0.817 V=0.600" },
+        { name: "Sorrento Green Metallic", hex: "#1D3B32", code: "SSR-Paint H=0.450 S=0.508 V=0.231" },
+        { name: "Laser Green Metallic", hex: "#285844", code: "SSR-Paint H=0.431 S=0.545 V=0.345" },
+        { name: "Steel Gray Metallic", hex: "#767C82", code: "SSR-Paint H=0.583 S=0.092 V=0.510" },
+        { name: "Topaz Blue", hex: "#3A6E9E", code: "SSR-Paint H=0.580 S=0.633 V=0.620" },
+        { name: "Cherry Red", hex: "#8E1E24", code: "SSR-Paint H=0.991 S=0.789 V=0.557" }
+    ];
+
+    const CCXL_COLORS = [
+        { name: "Classic Red", hex: "#A82424", code: "SSR-Paint H=0.000 S=0.786 V=0.659" },
+        { name: "Polar White", hex: "#F2F3F0", code: "SSR-Paint H=0.222 S=0.012 V=0.953" },
+        { name: "Scotia Blue", hex: "#26466D", code: "SSR-Paint H=0.592 S=0.651 V=0.427" },
+        { name: "Silver Metallic", hex: "#A8AEB2", code: "SSR-Paint H=0.567 S=0.056 V=0.698" },
+        { name: "Dark Gray Metallic", hex: "#464A4E", code: "SSR-Paint H=0.583 S=0.103 V=0.306" },
+        { name: "Black", hex: "#151618", code: "SSR-Paint H=0.611 S=0.125 V=0.094" },
+        { name: "Beige Metallic", hex: "#B5A88E", code: "SSR-Paint H=0.111 S=0.215 V=0.710" },
+        { name: "Light Blue Metallic", hex: "#6B8BA4", code: "SSR-Paint H=0.573 S=0.348 V=0.643" },
+        { name: "Dark Green Metallic", hex: "#223E33", code: "SSR-Paint H=0.435 S=0.452 V=0.243" },
+        { name: "Yellow", hex: "#D9B44A", code: "SSR-Paint H=0.124 S=0.659 V=0.851" }
+    ];
+
+    const CHIVAL_COLORS = [
+        { name: "Sophia White", hex: "#F3F4F2", code: "SSR-Paint H=0.250 S=0.008 V=0.957" },
+        { name: "Grace Silver Metallic", hex: "#A2A8AE", code: "SSR-Paint H=0.583 S=0.069 V=0.682" },
+        { name: "Nile Black", hex: "#141517", code: "SSR-Paint H=0.611 S=0.130 V=0.090" },
+        { name: "Kaiserslautern Gray", hex: "#545960", code: "SSR-Paint H=0.597 S=0.125 V=0.376" },
+        { name: "Palma Red", hex: "#A61E24", code: "SSR-Paint H=0.993 S=0.819 V=0.651" },
+        { name: "Belize Green Pearl", hex: "#1D4438", code: "SSR-Paint H=0.449 S=0.574 V=0.267" },
+        { name: "Fiji Blue Pearl", hex: "#203E72", code: "SSR-Paint H=0.606 S=0.719 V=0.447" },
+        { name: "Chateau Silver Metallic", hex: "#8B9198", code: "SSR-Paint H=0.590 S=0.086 V=0.596" },
+        { name: "Bordeaux Red Pearl", hex: "#6E1E2A", code: "SSR-Paint H=0.975 S=0.727 V=0.431" },
+        { name: "Champagne Gold Metallic", hex: "#B5A68A", code: "SSR-Paint H=0.109 S=0.238 V=0.710" }
+    ];
+
+    const KAZOKU_COLORS = [
+        { name: "Blaze Red", hex: "#BE2226", code: "SSR-Paint H=0.996 S=0.821 V=0.745" },
+        { name: "Crystal White", hex: "#F4F5F3", code: "SSR-Paint H=0.250 S=0.008 V=0.961" },
+        { name: "Brilliant Black", hex: "#131416", code: "SSR-Paint H=0.611 S=0.136 V=0.086" },
+        { name: "Silver Stone Metallic", hex: "#9DA3A8", code: "SSR-Paint H=0.576 S=0.065 V=0.659" },
+        { name: "Brave Blue Mica", hex: "#1E3B6E", code: "SSR-Paint H=0.606 S=0.727 V=0.431" },
+        { name: "Laguna Blue Metallic", hex: "#28649E", code: "SSR-Paint H=0.582 S=0.747 V=0.620" },
+        { name: "Classic Red", hex: "#C62628", code: "SSR-Paint H=0.998 S=0.808 V=0.776" },
+        { name: "Shade Green Mica", hex: "#224236", code: "SSR-Paint H=0.438 S=0.485 V=0.259" },
+        { name: "Sunburst Yellow", hex: "#E6B81A", code: "SSR-Paint H=0.129 S=0.887 V=0.902" },
+        { name: "Thunder Gray Mica", hex: "#4D5258", code: "SSR-Paint H=0.591 S=0.125 V=0.345" }
+    ];
+
     (function () {
         const modalBox = tmplModal.querySelector('.modal');
-        const ICON_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d=\"M12 3v12\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><path d=\"M5 20h14\"></path></svg>';
-        const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\"></rect><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"></path></svg>';
+        const ICON_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 20h14"></path></svg>';
+        const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
         const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
         const pop = document.createElement('div');
@@ -2274,6 +2465,43 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             if (!pop.contains(e.target) && !e.target.closest('.tmpl-sw')) hidePop();
         });
         tmplList.addEventListener('scroll', hidePop);
+
+        // Set up collapsible headers with minimal chevron icons for each template entry
+        tmplList.querySelectorAll('.tmpl-item').forEach(item => {
+            const nameEl = item.querySelector('.tmpl-name');
+            const contentEl = item.querySelector('.tmpl-swatches, .tmpl-empty');
+            if (!nameEl || !contentEl) return;
+
+            const headerBtn = document.createElement('button');
+            headerBtn.type = 'button';
+            headerBtn.className = 'tmpl-header';
+            headerBtn.setAttribute('aria-expanded', 'false');
+            headerBtn.innerHTML =
+                '<span class="tmpl-name">' + nameEl.textContent + '</span>' +
+                '<svg class="tmpl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<polyline points="6 9 12 15 18 9"></polyline>' +
+                '</svg>';
+            nameEl.replaceWith(headerBtn);
+
+            const collapse = document.createElement('div');
+            collapse.className = 'tmpl-collapse';
+            const inner = document.createElement('div');
+            inner.className = 'tmpl-collapse-inner';
+            contentEl.parentNode.insertBefore(collapse, contentEl);
+            inner.appendChild(contentEl);
+            collapse.appendChild(inner);
+
+            headerBtn.addEventListener('click', () => {
+                const isExpanded = item.classList.toggle('expanded');
+                headerBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                if (!isExpanded && selected && item.contains(selected)) {
+                    clearSel();
+                } else {
+                    hidePop();
+                }
+                setTimeout(updateTmplFade, 340);
+            });
+        });
 
         function buildRow(host, colors) {
         colors.forEach(c => {
@@ -2348,6 +2576,14 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
         buildRow(document.getElementById('tmplKumo'), KUMO_COLORS);
         buildRow(document.getElementById('tmplDajiban'), DAJIBAN_COLORS);
+        buildRow(document.getElementById('tmplBn2'), BN2_COLORS);
+        buildRow(document.getElementById('tmplEagle'), EAGLE_COLORS);
+        buildRow(document.getElementById('tmplVeil'), VEIL_COLORS);
+        buildRow(document.getElementById('tmplBurro'), BURRO_COLORS);
+        buildRow(document.getElementById('tmplTalbot'), TALBOT_COLORS);
+        buildRow(document.getElementById('tmplCcxl'), CCXL_COLORS);
+        buildRow(document.getElementById('tmplChival'), CHIVAL_COLORS);
+        buildRow(document.getElementById('tmplKazoku'), KAZOKU_COLORS);
     })();
     tmplModal.addEventListener('click', (e) => { if (e.target === tmplModal) closeTmpl(); });
 
@@ -3560,7 +3796,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     }
 
     const HIST_ICONS = {
-        load:   '<path d=\"M12 3v12\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><path d=\"M5 20h14\"></path>',
+        load:   '<path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 20h14"></path>',
         copy:   '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
         prefix: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line>',
         trash:  '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>',
@@ -3923,6 +4159,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     let tutIdx = 0;
     let tutActive = false;
     let tutTargetEls = [];
+    let tutCardW = 0;
+    let tutCardH = 0;
     let tutStripePos = 0;
     let tutStripeBoost = 0;
     let tutStripeLastTime = 0;
@@ -3974,20 +4212,20 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t };
     }
 
-    function tutPosition() {
+    function tutPosition(cw = tutCardW || tutCard.offsetWidth, ch = tutCardH || tutCard.offsetHeight) {
         if (!tutActive) return;
         const vw = window.innerWidth, vh = window.innerHeight;
-        const cw = tutCard.offsetWidth, ch = tutCard.offsetHeight;
         const pad = 6, gap = 14, edge = 12;
+        const yEntryOffset = tutCard.classList.contains('show') ? 0 : 8;
 
         if (!tutTargetEls.length) {
             tutSpot.classList.add('none');
-            tutSpot.style.left = vw / 2 + 'px';
-            tutSpot.style.top = vh / 2 + 'px';
+            tutSpot.style.transform = `translate3d(${Math.round(vw / 2)}px, ${Math.round(vh / 2)}px, 0)`;
             tutSpot.style.width = '0px';
             tutSpot.style.height = '0px';
-            tutCard.style.left = Math.round((vw - cw) / 2) + 'px';
-            tutCard.style.top = Math.max(edge, Math.round((vh - ch) / 2)) + 'px';
+            const left = Math.round((vw - cw) / 2);
+            const top = Math.max(edge, Math.round((vh - ch) / 2));
+            tutCard.style.transform = `translate3d(${left}px, ${top + yEntryOffset}px, 0)`;
             return;
         }
 
@@ -3995,20 +4233,18 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         const r = tutRect(tutTargetEls);
         const sl = Math.max(0, r.left - pad), st = Math.max(0, r.top - pad);
         const sw = Math.min(vw, r.right + pad) - sl, sh = Math.min(vh, r.bottom + pad) - st;
-        tutSpot.style.left = sl + 'px';
-        tutSpot.style.top = st + 'px';
-        tutSpot.style.width = sw + 'px';
-        tutSpot.style.height = sh + 'px';
+        tutSpot.style.transform = `translate3d(${Math.round(sl)}px, ${Math.round(st)}px, 0)`;
+        tutSpot.style.width = Math.round(sw) + 'px';
+        tutSpot.style.height = Math.round(sh) + 'px';
 
-        let left = Math.min(Math.max(edge, r.left + r.width / 2 - cw / 2), vw - cw - edge);
+        const left = Math.min(Math.max(edge, r.left + r.width / 2 - cw / 2), vw - cw - edge);
         const below = vh - (st + sh) - gap - edge;
         const above = st - gap - edge;
         let top;
         if (below >= ch) top = st + sh + gap;
         else if (above >= ch) top = st - gap - ch;
         else top = vh - ch - edge;
-        tutCard.style.left = Math.round(left) + 'px';
-        tutCard.style.top = Math.round(Math.max(edge, top)) + 'px';
+        tutCard.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(Math.max(edge, top)) + yEntryOffset}px, 0)`;
     }
 
     const TUT_SCHEMES = {
@@ -4042,6 +4278,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         return TUT_SCHEMES.low;
     }
 
+    let tutGlideTimer = 0;
+
     function tutRender() {
         const step = TUT_STEPS[tutIdx];
         const last = tutIdx === TUT_STEPS.length - 1;
@@ -4072,7 +4310,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         }
 
         tutTargetEls = (step.target || []).map(sel => document.querySelector(sel)).filter(Boolean);
-        tutCard.classList.remove('show');
+        const wasShown = tutCard.classList.contains('show');
+        clearTimeout(tutGlideTimer);
 
         if (tutTargetEls.length) {
             const r = tutRect(tutTargetEls);
@@ -4084,13 +4323,28 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             }
         }
 
-        const settle = () => {
-            // Force layout once after applying the tutorial-only instant-open state.
-            if (step.menu) burgerMenu.getBoundingClientRect();
-            tutPosition();
-            tutCard.classList.add('show');
-        };
-        requestAnimationFrame(() => requestAnimationFrame(settle));
+        // Measure updated card dimensions once after content/button visibility changes.
+        tutCardW = tutCard.offsetWidth;
+        tutCardH = tutCard.offsetHeight;
+
+        if (!wasShown) {
+            // Position off-axis by +8px without transition, flush style, then ease into place.
+            tutCard.classList.remove('glide', 'show');
+            tutSpot.classList.remove('glide');
+            tutPosition(tutCardW, tutCardH);
+            void tutCard.offsetWidth;
+            tutCard.classList.add('glide', 'show');
+            tutSpot.classList.add('glide');
+        } else {
+            tutCard.classList.add('glide');
+            tutSpot.classList.add('glide');
+            tutPosition(tutCardW, tutCardH);
+        }
+
+        tutGlideTimer = setTimeout(() => {
+            tutCard.classList.remove('glide');
+            tutSpot.classList.remove('glide');
+        }, 480);
     }
 
     function startTutorial() {
@@ -4117,7 +4371,9 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             tutStripeRaf = 0;
         }
         tutMarkSeen();
-        tutCard.classList.remove('show');
+        clearTimeout(tutGlideTimer);
+        tutCard.classList.remove('show', 'glide');
+        tutSpot.classList.remove('glide');
         tutRoot.classList.remove('on');
         closeBurger();
         burgerMenu.classList.remove('tutorial-no-animation');
@@ -4143,12 +4399,17 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     ['wheel', 'touchmove'].forEach(evt => {
         tutBlock.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
-    window.addEventListener('resize', tutPosition);
+    window.addEventListener('resize', () => {
+        if (!tutActive) return;
+        tutCardW = tutCard.offsetWidth;
+        tutCardH = tutCard.offsetHeight;
+        tutPosition(tutCardW, tutCardH);
+    });
     let tutScrollQueued = false;
     window.addEventListener('scroll', () => {
         if (!tutActive || tutScrollQueued) return;
         tutScrollQueued = true;
-        requestAnimationFrame(() => { tutScrollQueued = false; tutPosition(); });
+        requestAnimationFrame(() => { tutScrollQueued = false; tutPosition(tutCardW, tutCardH); });
     }, { passive: true });
     document.addEventListener('keydown', (e) => {
         if (tutActive) {
