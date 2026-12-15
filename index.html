@@ -1029,6 +1029,13 @@
         .modal-header-btn:hover { background: var(--btn-active-bg); color: #000; }
     }
     .modal-header-btn:active { transform: scale(0.94); }
+    .modal-header-btn.clear-all { color: #ff5a5a; background: rgba(255, 68, 68, 0.14); }
+    .modal-header-btn.clear-all.confirming { color: #fff; background: #d83a3a; }
+    .modal-header-btn.clear-all:disabled { opacity: 0.35; pointer-events: none; }
+    @media (hover: hover) {
+        .modal-header-btn.clear-all:hover { background: rgba(255, 68, 68, 0.26); color: #ff5a5a; }
+        .modal-header-btn.clear-all.confirming:hover { background: #d83a3a; color: #fff; }
+    }
     .modal-close {
         background: var(--slider-track); border: none; cursor: pointer;
         color: var(--text-muted); width: 32px; height: 32px;
@@ -1243,6 +1250,92 @@
         -webkit-user-select: text; user-select: text;
     }
     .hist-list { overflow-x: hidden; }
+    .tmpl-item {
+        flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+        padding: 10px 4px;
+    }
+    .tmpl-item:has(.tmpl-swatches) { padding-bottom: 0; margin-bottom: -8px; gap: 12px; }
+    .tmpl-name {
+        font-size: 0.95rem; font-weight: 800; color: var(--accent);
+        text-transform: uppercase; letter-spacing: 1px;
+    }
+    .tmpl-swatches {
+        display: flex; flex-wrap: nowrap; gap: 2px; padding: 0;
+        overflow-x: auto; overflow-y: hidden;
+        overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        --fade-left: 0px;
+        --fade-right: 20px;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+    }
+    .tmpl-swatches::-webkit-scrollbar { display: none; }
+    .tmpl-swatch-wrap { position: relative; }
+    .tmpl-arrow {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 22px; height: 30px; padding: 0; border: none; border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        background: none; color: var(--accent);
+        cursor: pointer; z-index: 2;
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .tmpl-arrow.left { left: 2px; }
+    .tmpl-arrow.right { right: 2px; }
+    .tmpl-arrow.show { opacity: 1; pointer-events: auto; }
+    .tmpl-arrow svg { width: 14px; height: 14px; }
+    .tmpl-sw {
+        position: relative; flex: 0 0 50px; width: 50px; height: 48px;
+        box-sizing: border-box; padding: 4px 5px;
+    }
+    .tmpl-sw-lines {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        pointer-events: none; overflow: visible;
+        opacity: 0.2; transition: opacity 0.2s ease;
+    }
+    .tmpl-sw-lines path {
+        fill: none; stroke: #61FDA9; stroke-width: 1.5; stroke-linecap: butt;
+    }
+    .tmpl-sw-frame {
+        position: absolute; left: 3px; right: 3px; top: 1px; bottom: 1px;
+        border-radius: 4px; pointer-events: none; z-index: 0;
+        background: rgba(24, 104, 64, 0.5);
+        opacity: 0; transition: opacity 0.25s ease;
+    }
+    .tmpl-sw.selected .tmpl-sw-frame { opacity: 1; }
+    .tmpl-sw.selected .tmpl-sw-lines {
+        opacity: 1;
+        filter: drop-shadow(0 0 1.5px rgba(97, 253, 169, 0.55)) drop-shadow(0 0 4px rgba(97, 253, 169, 0.3));
+    }
+    .tmpl-sw-lines, .tmpl-swatch { position: relative; z-index: 1; }
+    .tmpl-sw-lines { position: absolute; }
+    .tmpl-swatch {
+        display: block; box-sizing: border-box; width: 100%; height: 100%;
+        padding: 0; border: none; cursor: pointer;
+        -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40' preserveAspectRatio='none'><path d='M6 .5H38Q41.4 .5 42 4.5L43 34.5Q43.4 39.5 38.4 39.5H5.6Q.6 39.5 1 34.5L2 4.5Q2.6 .5 6 .5Z'/></svg>") center / 100% 100% no-repeat;
+        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40' preserveAspectRatio='none'><path d='M6 .5H38Q41.4 .5 42 4.5L43 34.5Q43.4 39.5 38.4 39.5H5.6Q.6 39.5 1 34.5L2 4.5Q2.6 .5 6 .5Z'/></svg>") center / 100% 100% no-repeat;
+        transition: transform 0.15s ease, filter 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .tmpl-swatch:active { transform: scale(0.94); }
+    .tmpl-pop {
+        position: absolute; z-index: 30; display: flex; gap: 6px; padding: 6px;
+        background: var(--modal-bg); border-radius: 12px;
+        box-shadow: 0 8px 26px var(--shadow);
+        opacity: 0; transform: translateY(6px) scale(0.92); pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .tmpl-pop.show { opacity: 1; transform: none; pointer-events: auto; }
+    .tmpl-pop button {
+        width: 40px; height: 40px; padding: 0; border: none; border-radius: 9px;
+        background: var(--slider-track); color: var(--accent); cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease;
+    }
+    .tmpl-pop button:active { transform: scale(0.92); }
+    .tmpl-pop svg { width: 20px; height: 20px; }
+    .tmpl-empty { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
     .hist-item.removing {
         transform: translate3d(-115%, 0, 0);
         opacity: 0;
@@ -1369,6 +1462,15 @@
                     </svg>
                     Color History
                 </button>
+                <button type="button" class="menu-item" id="tmplItem" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3a3.7 3.7 0 0 0 3.7-3.7C21 7 17 3 12 3z"></path>
+                        <circle cx="7.5" cy="11" r="1"></circle>
+                        <circle cx="10.5" cy="7" r="1"></circle>
+                        <circle cx="15.5" cy="7.5" r="1"></circle>
+                    </svg>
+                    Color Templates
+                </button>
                 <button type="button" class="menu-item" id="helpItem" role="menuitem">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="9"></circle>
@@ -1383,7 +1485,7 @@
 
     <div class="main-content">
         <div class="preview-area">
-            <div class="hsv-readout" id="hsvReadout">H=0.000 S=1.000 B=1.000</div>
+            <div class="hsv-readout" id="hsvReadout">H=0.000 S=1.000 V=1.000</div>
             <canvas id="paintCanvas" width="600" height="600"></canvas>
         </div>
 
@@ -1427,7 +1529,7 @@
             </div>
 
             <div class="output-row">
-                <div class="ssr-box" id="ssrOutput"><span class="ssr-paint-prefix" id="ssrPaintPrefix">Solid</span><input type="text" class="ssr-code-input" id="ssrCodeText" value="SSR-Paint H=0.000 S=1.000 B=1.000" readonly aria-label="SSR Paint color code"></div>
+                <div class="ssr-box" id="ssrOutput"><span class="ssr-paint-prefix" id="ssrPaintPrefix">Solid</span><input type="text" class="ssr-code-input" id="ssrCodeText" value="SSR-Paint H=0.000 S=1.000 V=1.000" readonly aria-label="SSR Paint color code"></div>
                 <div class="copy-split" id="copySplit">
                     <button type="button" class="btn-copy" id="copyBtn" aria-label="Copy code" title="Copy code">
                         <svg id="copyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1486,6 +1588,9 @@
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
                 </button>
+                <button type="button" class="modal-header-btn clear-all" id="histClearBtn" aria-label="Clear all colors" title="Clear all colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                </button>
                 <button class="modal-close" id="histClose" aria-label="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1497,6 +1602,108 @@
         <input type="file" id="histFileInput" accept=".cl" hidden>
         <div class="hist-toast" id="histToast"></div>
         <div class="ref-list hist-list" id="histList"></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="tmplModal">
+    <div class="modal ref-modal">
+        <div class="glow-line top"></div>
+        <div class="glow-line bottom"></div>
+        <div class="modal-header">
+            <span class="modal-title">Color Templates</span>
+            <button class="modal-close" id="tmplClose" aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="ref-list" id="tmplList">
+            <div class="tmpl-item">
+                <div class="tmpl-name">MATSUDOKI Ruse</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">TOKAI Public A11</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">TOKAI Public A20</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">ROGUE Dajiban</div>
+                <div class="tmpl-swatches" id="tmplDajiban"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">TAIKYU Hunter</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">FALCO Corona</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">TAIKYU Runner Kaminari</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">KORUKU Kumo</div>
+                <div class="tmpl-swatches" id="tmplKumo"></div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI Eighty</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI Weighty</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">KORUKU RE-Z F3</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI BN1</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI Warbler</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI Eibler</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">LEISTUNG RL30</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">BOKUSA BRC</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">YAMAUCHI GEN V</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">SAKURAI BN4</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">ROSENBERG Rennen</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">KORUKU RE-Z F4</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+            <div class="tmpl-item">
+                <div class="tmpl-name">TAIKYU Hypra</div>
+                <div class="tmpl-empty">Nothing here for now, come back later</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1861,6 +2068,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const histList = document.getElementById('histList');
     const histImportBtn = document.getElementById('histImportBtn');
     const histExportBtn = document.getElementById('histExportBtn');
+    const histClearBtn = document.getElementById('histClearBtn');
     const histFileInput = document.getElementById('histFileInput');
     const histToast = document.getElementById('histToast');
     const pasteInput = document.getElementById('pasteInput');
@@ -1891,6 +2099,10 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     const burgerMenu = document.getElementById('burgerMenu');
     const refItem = document.getElementById('refItem');
     const histItem = document.getElementById('histItem');
+    const tmplItem = document.getElementById('tmplItem');
+    const tmplModal = document.getElementById('tmplModal');
+    const tmplList = document.getElementById('tmplList');
+    const tmplClose = document.getElementById('tmplClose');
 
     function openBurger() {
         closePaste();
@@ -1922,6 +2134,196 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     refItem.addEventListener('click', () => { closeBurger(); openRef(); });
     histItem.addEventListener('click', () => { closeBurger(); openHist(); });
+    tmplItem.addEventListener('click', () => { closeBurger(); openTmpl(); });
+
+    function updateTmplFade() {
+        const topFade = Math.min(20, tmplList.scrollTop);
+        const remaining = tmplList.scrollHeight - tmplList.clientHeight - tmplList.scrollTop;
+        const bottomFade = Math.max(0, Math.min(20, remaining));
+        tmplList.style.setProperty('--fade-top', topFade + 'px');
+        tmplList.style.setProperty('--fade-bottom', bottomFade + 'px');
+    }
+
+    tmplList.addEventListener('scroll', updateTmplFade);
+    new ResizeObserver(updateTmplFade).observe(tmplList);
+
+    function openTmpl() {
+        closePaste();
+        tmplModal.classList.add('open');
+        tmplList.scrollTop = 0;
+        requestAnimationFrame(updateTmplFade);
+    }
+
+    let tmplReset = () => {};
+
+    function closeTmpl() {
+        tmplReset();
+        tmplModal.classList.remove('open');
+        tmplList.scrollTop = 0;
+        updateTmplFade();
+    }
+
+    tmplClose.addEventListener('click', closeTmpl);
+
+    const KUMO_COLORS = [
+        { name: "Soul Red Crystal", hex: "#A4202E", code: "SSR-Paint H=0.982 S=0.805 V=0.643" },
+        { name: "Machine Gray", hex: "#6C7076", code: "SSR-Paint H=0.600 S=0.085 V=0.463" },
+        { name: "Jet Black", hex: "#0F0F11", code: "SSR-Paint H=0.667 S=0.118 V=0.067" },
+        { name: "Arctic White", hex: "#F3F3F1", code: "SSR-Paint H=0.167 S=0.008 V=0.953" },
+        { name: "Ceramic", hex: "#D2D4D5", code: "SSR-Paint H=0.556 S=0.014 V=0.835" },
+        { name: "Deep Crystal Blue", hex: "#1F3C72", code: "SSR-Paint H=0.608 S=0.728 V=0.447" },
+        { name: "Eternal Blue", hex: "#2E5A9B", code: "SSR-Paint H=0.599 S=0.703 V=0.608" },
+        { name: "Polymetal Gray", hex: "#707D87", code: "SSR-Paint H=0.572 S=0.170 V=0.529" },
+        { name: "Sunlight Silver", hex: "#AEB1B4", code: "SSR-Paint H=0.583 S=0.033 V=0.706" },
+        { name: "Snowflake White Pearl", hex: "#EEEEE9", code: "SSR-Paint H=0.167 S=0.021 V=0.933" },
+        { name: "Classic Red", hex: "#C1272D", code: "SSR-Paint H=0.994 S=0.798 V=0.757" },
+        { name: "British Racing Green", hex: "#1D3B2D", code: "SSR-Paint H=0.422 S=0.508 V=0.231" },
+        { name: "Competition Yellow", hex: "#F3D11A", code: "SSR-Paint H=0.141 S=0.893 V=0.953" }
+    ];
+
+    const DAJIBAN_COLORS = [
+        { name: "White", hex: "#FFFFFF", code: "SSR-Paint H=0.000 S=0.000 V=1.000" }
+    ];
+
+    (function () {
+        const modalBox = tmplModal.querySelector('.modal');
+        const ICON_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d=\"M12 3v12\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><path d=\"M5 20h14\"></path></svg>';
+        const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\"></rect><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"></path></svg>';
+        const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+        const pop = document.createElement('div');
+        pop.className = 'tmpl-pop';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.setAttribute('aria-label', 'Load to studio');
+        loadBtn.innerHTML = ICON_LOAD;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.setAttribute('aria-label', 'Copy code');
+        copyBtn.innerHTML = ICON_COPY;
+        pop.appendChild(loadBtn);
+        pop.appendChild(copyBtn);
+        modalBox.appendChild(pop);
+
+        let selected = null;
+        let selectedColor = null;
+
+        function hidePop() { pop.classList.remove('show'); }
+        function clearSel() {
+            if (selected) selected.classList.remove('selected');
+            selected = null; selectedColor = null;
+            hidePop();
+        }
+        tmplReset = clearSel;
+
+        function showPop(el) {
+            copyBtn.innerHTML = ICON_COPY;
+            const m = modalBox.getBoundingClientRect();
+            const r = el.getBoundingClientRect();
+            pop.style.visibility = 'hidden';
+            pop.classList.add('show');
+            const pw = pop.offsetWidth, ph = pop.offsetHeight;
+            let left = r.left - m.left + r.width / 2 - pw / 2;
+            left = Math.max(8, Math.min(m.width - pw - 8, left));
+            let top = r.top - m.top - ph - 4;
+            if (top < 8) top = r.bottom - m.top + 4;
+            pop.style.left = left + 'px';
+            pop.style.top = top + 'px';
+            pop.style.visibility = '';
+        }
+
+        loadBtn.addEventListener('click', () => {
+            if (!selectedColor) return;
+            loadHistoryEntry({ code: selectedColor.code, mode: 'solid' });
+            closeTmpl();
+        });
+        copyBtn.addEventListener('click', () => {
+            if (!selectedColor) return;
+            copyText(selectedColor.code, () => {
+                copyBtn.innerHTML = ICON_OK;
+                setTimeout(() => { copyBtn.innerHTML = ICON_COPY; }, 1200);
+            });
+        });
+        tmplModal.addEventListener('click', (e) => {
+            if (!pop.contains(e.target) && !e.target.closest('.tmpl-sw')) hidePop();
+        });
+        tmplList.addEventListener('scroll', hidePop);
+
+        function buildRow(host, colors) {
+        colors.forEach(c => {
+            const cell = document.createElement('div');
+            cell.className = 'tmpl-sw';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tmpl-swatch';
+            btn.style.background = c.hex;
+            btn.setAttribute('aria-label', c.name);
+            const frame = document.createElement('span');
+            frame.className = 'tmpl-sw-frame';
+            btn.addEventListener('click', () => {
+                if (selected === cell) {
+                    if (pop.classList.contains('show')) hidePop(); else showPop(cell);
+                    return;
+                }
+                clearSel();
+                selected = cell; selectedColor = c;
+                cell.classList.add('selected');
+                showPop(cell);
+            });
+            const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            lines.setAttribute('class', 'tmpl-sw-lines');
+            lines.setAttribute('viewBox', '0 0 50 48');
+            lines.setAttribute('aria-hidden', 'true');
+            ['M3 5Q3 1 7 1H43Q47 1 47 5', 'M3 43Q3 47 7 47H43Q47 47 47 43'].forEach(d => {
+                const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                p.setAttribute('d', d);
+                lines.appendChild(p);
+            });
+            cell.appendChild(frame);
+            cell.appendChild(lines);
+            cell.appendChild(btn);
+            host.appendChild(cell);
+        });
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tmpl-swatch-wrap';
+        host.parentNode.insertBefore(wrap, host);
+        wrap.appendChild(host);
+
+        const chev = (pts) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="' + pts + '"></polyline></svg>';
+        const arrowL = document.createElement('button');
+        arrowL.type = 'button';
+        arrowL.className = 'tmpl-arrow left';
+        arrowL.setAttribute('aria-label', 'Scroll left');
+        arrowL.innerHTML = chev('15 5 8 12 15 19');
+        const arrowR = document.createElement('button');
+        arrowR.type = 'button';
+        arrowR.className = 'tmpl-arrow right';
+        arrowR.setAttribute('aria-label', 'Scroll right');
+        arrowR.innerHTML = chev('9 5 16 12 9 19');
+        wrap.appendChild(arrowL);
+        wrap.appendChild(arrowR);
+        arrowL.addEventListener('click', () => host.scrollBy({ left: -150, behavior: 'smooth' }));
+        arrowR.addEventListener('click', () => host.scrollBy({ left: 150, behavior: 'smooth' }));
+
+        function updateKumoFade() {
+            const left = Math.min(20, host.scrollLeft);
+            const remaining = host.scrollWidth - host.clientWidth - host.scrollLeft;
+            const right = Math.max(0, Math.min(20, remaining));
+            host.style.setProperty('--fade-left', left + 'px');
+            host.style.setProperty('--fade-right', right + 'px');
+            arrowL.classList.toggle('show', host.scrollLeft > 44);
+            arrowR.classList.toggle('show', remaining > 44);
+        }
+        host.addEventListener('scroll', () => { updateKumoFade(); hidePop(); });
+        new ResizeObserver(updateKumoFade).observe(host);
+        updateKumoFade();
+        }
+
+        buildRow(document.getElementById('tmplKumo'), KUMO_COLORS);
+        buildRow(document.getElementById('tmplDajiban'), DAJIBAN_COLORS);
+    })();
+    tmplModal.addEventListener('click', (e) => { if (e.target === tmplModal) closeTmpl(); });
 
     function closeRef() {
         refModal.classList.remove('open');
@@ -2461,14 +2863,14 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
             const hMatch = codePart.match(/H\s*=\s*([\d.]+)/i);
             const sMatch = codePart.match(/(?:^|[^A-Za-z])S\s*=\s*([\d.]+)/i);
-            const bMatch = codePart.match(/B\s*=\s*([\d.]+)/i);
+            const bMatch = codePart.match(/(?:^|[^A-Za-z])[VB]\s*=\s*([\d.]+)/i);
             if (!hMatch || !sMatch || !bMatch) return null;
             const result = {
                 type: 'ssr',
                 paintMode,
-                code: /^SSR-Paint/i.test(codePart)
+                code: (/^SSR-Paint/i.test(codePart)
                     ? codePart.replace(/^SSR-Paint/i, 'SSR-Paint')
-                    : 'SSR-Paint ' + codePart,
+                    : 'SSR-Paint ' + codePart).replace(/(^|[^A-Za-z])B(\s*=)/g, '$1V$2'),
                 h: clamp01(parseFloat(hMatch[1])),
                 s: clamp01(parseFloat(sMatch[1])),
                 b: clamp01(parseFloat(bMatch[1])),
@@ -2559,7 +2961,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     }
 
     function formatOutput(mode, h, s, b, metal, smooth, pearl, shift) {
-        const base = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
+        const base = `SSR-Paint H=${h.toFixed(3)} S=${s.toFixed(3)} V=${b.toFixed(3)}`;
         if (mode === 'pearlescent') {
             return `${base} Cs=${shift.toFixed(2)}`;
         }
@@ -2646,7 +3048,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         
         const paintObj = PAINT_TYPES.find(t => t.mode === currentMode);
         ssrPaintPrefix.textContent = paintObj ? paintObj.name : 'Solid';
-        hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} B=${b.toFixed(3)}`;
+        hsvReadout.textContent = `H=${h.toFixed(3)} S=${s.toFixed(3)} V=${b.toFixed(3)}`;
         ssrCodeText.value = formatOutput(currentMode, h, s, b, rawMetal, rawSmooth, rawPearl, rawShift);
 
         const { metal, smooth, pearl, shift, carbon, chrome } = getRenderParams(
@@ -2872,6 +3274,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         closeBurger();
         closeRef();
         closeHist();
+        closeTmpl();
         closePaintSelect();
         closeCopyMenu();
     });
@@ -3027,6 +3430,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
         if (Array.isArray(saved)) {
             colorHistory = saved.filter(h => h && typeof h.code === 'string' && typeof h.ts === 'number');
+            colorHistory.forEach(h => { h.code = h.code.replace(/(^|[^A-Za-z])B(\s*=)/g, '$1V$2'); });
         }
     } catch (e) { colorHistory = []; }
 
@@ -3130,7 +3534,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
     }
 
     const HIST_ICONS = {
-        load:   '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>',
+        load:   '<path d=\"M12 3v12\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><path d=\"M5 20h14\"></path>',
         copy:   '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
         prefix: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line>',
         trash:  '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>',
@@ -3209,6 +3613,27 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         showHistToast(`Exported ${colorHistory.length} color${colorHistory.length === 1 ? '' : 's'}.`);
     });
 
+    let clearTimer;
+    function resetClearConfirm() {
+        clearTimeout(clearTimer);
+        histClearBtn.classList.remove('confirming');
+        histClearBtn.setAttribute('aria-label', 'Clear all colors');
+    }
+    histClearBtn.addEventListener('click', () => {
+        if (!colorHistory.length) return;
+        if (!histClearBtn.classList.contains('confirming')) {
+            histClearBtn.classList.add('confirming');
+            histClearBtn.setAttribute('aria-label', 'Tap again to clear all colors');
+            showHistToast('Tap again to clear all colors.', true);
+            clearTimer = setTimeout(resetClearConfirm, 2500);
+            return;
+        }
+        resetClearConfirm();
+        colorHistory = [];
+        saveHistory();
+        renderHistory();
+    });
+
     histImportBtn.addEventListener('click', () => {
         histFileInput.value = '';
         histFileInput.click();
@@ -3263,6 +3688,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function renderHistory() {
         histList.innerHTML = '';
+        histClearBtn.disabled = !colorHistory.length;
+        if (!colorHistory.length) resetClearConfirm();
         if (!colorHistory.length) {
             const empty = document.createElement('div');
             empty.className = 'hist-empty';
@@ -3441,7 +3868,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             target: ['#burgerMenu'],
             menu: true,
             title: 'The menu',
-            text: "The rest of the studio hides in here. Reflection Options and Color History are the two big ones, and Help brings this tour back whenever you want it."
+            text: "The rest of the studio hides in here. Reflection Options, Color History and Color Templates are the big ones, and Help brings this tour back whenever you want it."
         },
         {
             target: ['#refItem'],
@@ -3454,6 +3881,12 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             menu: true,
             title: 'Color history',
             text: "Every color you copy lands here, newest first. Load one back into the studio, copy its code again, or delete it with a double tap."
+        },
+        {
+            target: ['#tmplItem'],
+            menu: true,
+            title: 'Color templates',
+            text: "A shelf of ready made paints, kept for the rides that wear them best. Tap a color and a soft green glow marks your pick, while a small window opens right away, letting you load it straight into the studio or copy its code to take with you."
         },
         {
             title: 'All set',
@@ -3578,8 +4011,8 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     function tutBarColors(step) {
         if (step <= 3) return TUT_SCHEMES.low;
-        if (step <= 6) return TUT_SCHEMES.medium;
-        if (step <= 9) return TUT_SCHEMES.high;
+        if (step <= 7) return TUT_SCHEMES.medium;
+        if (step <= 10) return TUT_SCHEMES.high;
         return TUT_SCHEMES.low;
     }
 
@@ -3638,6 +4071,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         closeBurger();
         closePaste();
         closeHist();
+        closeTmpl();
         closeRef();
         closePaintSelect();
         closeCopyMenu();
@@ -3717,7 +4151,7 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         else window.addEventListener('load', kick);
     }
 
-    [[refModal, refList], [histModal, histList]].forEach(([modal, list]) => {
+    [[refModal, refList], [histModal, histList], [tmplModal, tmplList]].forEach(([modal, list]) => {
         ['wheel', 'touchmove'].forEach(evt => {
             modal.addEventListener(evt, (e) => {
                 if (!modal.classList.contains('open')) return;
