@@ -2634,6 +2634,46 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         buildRow(document.getElementById('tmplCcxl'), CCXL_COLORS);
         buildRow(document.getElementById('tmplChival'), CHIVAL_COLORS);
         buildRow(document.getElementById('tmplKazoku'), KAZOKU_COLORS);
+
+        // Factory colors taken from the in-game swatches, keyed by car name
+        const CAR_SWATCHES = {
+            'MATSUDOKI Ruse': 'E12525 C3B291 C3C8CA 9ECCC1 E8EAF1 90A5BE 2F3345 605D65 292829',
+            'TOKAI Public A11': 'FFFFFF 1D1D1D B9A893 C1C5C4 788888 8BB5CC 607B9A A84259 A11D36',
+            'TOKAI Public A20': 'FFFFFF 1A1A1A DEDEDE AD231F E2DED4 B9A893 FFB900 C1C5C4 767979 9CBBCC 86182D F00E22',
+            'TAIKYU Hunter 80': 'FFFFFF 060606 D6CFC6 B9B4A2 383838 6F8AA9 172945 411E21 76152E',
+            'FALCO Corona': '414141 878787 F3EFE9 B8AE99 91988B 6B988B AFB9BE 646D73 2F547B 761A2C',
+            'TAIKYU Runner Kaminari': '1A1A1A BCA49A B42110 800000 CAC18C E0A784 E5D045 F9FCF7 C3C7C6 E3E6E5 A2B6BE 686F7A 1E6694',
+            'SAKURAI Eighty': '000000 EEEEEE FFFFFF DA3C3B 83100D B61717 CC0000 DFDBD3 F3E291 AEAEAC 4E6D70 737A88 9EB0C4 4E5568 192243 5A5B6E 1C1E33 3C2037',
+            'SAKURAI Weighty': '000000 EEEEEE FFFFFF DA3C3B 83100D B61717 CC0000 DFDBD3 F3E291 AEAEAC 4E6D70 737A88 9EB0C4 4E5568 192243 5A5B6E 1C1E33 3C2037',
+            'KORUKU RE-Z F3': '0F0F0F D92824 F23722 54524C F7F2E1 C4B598 FBFCFA FAFBF3 969CA1 5C6266 637991 1D5191 632D35 913D3F',
+            'SAKURAI HORIZON BN1': 'FFFFFF 636363 111111 E2E2E2 E9E8DF A49281 CCD8DD 5FB3D9 1D4660 98003C C0001C',
+            'SAKURAI Warbler': '000000 EEEEEE DA3C3B 83100D CC0000 D4D3CF CBBAA0 DED39D D2D5CA 9DCACD 4E6D70 008392 737A88 536495 192243 C4BED4',
+            'SAKURAI Eibler': '000000 EEEEEE DA3C3B 83100D CC0000 D4D3CF CBBAA0 DED39D D2D5CA 9DCACD 4E6D70 008392 737A88 536495 192243 C4BED4',
+            'LEISTUNG RL30': '909090 000000 CACACA FDFEF6 1C2329 ED0E15 8E1525',
+            'BOKUSA BRC': '141414 FFF8F8 ADADAD CE0909 FFBE00 004831 525559 0061B2',
+            'YAMAUCHI GEN V': '222222 B0B0B0 DE2826 FFCB00 F4F6F7 1D6DC5',
+            'SAKURAI HORIZON BN4': 'E9E9E9 222222 F3E16D 9EAD94 0086E4 2B0E3A CC0027',
+            'ROSENBERG Rennen': 'B0B0B0 1D1D1D E7E6E2 A19A90 E7C27F FFD036 DD7C00 34653A 80D2D4 007B9C 202750 194881 008ACE 744A9D 4D0B3E CC000A',
+            'KORUKU RE-Z F4': 'FCF2F0 858585 0C0C0C D1A100 F7ED00 004072 065BB7 270C41 C10607 E90005',
+            'TAIKYU Hypra': '0A0A0A 777777 B13027 C8261D F5F3EC D2CDC1 E8C01A F4F4F0 7FA57E 2C3E2E 2D4A35 1A3C2C C4C5CA 2B2C30 1F4E7A 1C2C5E B8B8C0'
+        };
+        tmplList.querySelectorAll('.tmpl-item').forEach(item => {
+            const list = CAR_SWATCHES[item.querySelector('.tmpl-name').textContent.trim()];
+            const empty = item.querySelector('.tmpl-empty');
+            if (!list || !empty) return;
+            const host = document.createElement('div');
+            host.className = 'tmpl-swatches';
+            empty.replaceWith(host);
+            buildRow(host, list.split(' ').map((hex, i) => {
+                const n = parseInt(hex, 16);
+                const [h, sv, v] = rgbToHsv(n >> 16, (n >> 8) & 255, n & 255);
+                return {
+                    name: 'Color ' + (i + 1),
+                    hex: '#' + hex,
+                    code: `SSR-Paint H=${h.toFixed(3)} S=${sv.toFixed(3)} V=${v.toFixed(3)}`
+                };
+            }));
+        });
     })();
     tmplModal.addEventListener('click', (e) => { if (e.target === tmplModal) closeTmpl(); });
 
@@ -3523,29 +3563,30 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
         satSlider.value = parsed.s;
         briSlider.value = parsed.b;
 
-        const hasFullCustom = parsed.metal !== null || parsed.smooth !== null || parsed.pearl !== null;
-        const hasShiftOnly = !hasFullCustom && parsed.shift !== null;
+        const hasFullCustom = parsed.metal != null || parsed.smooth != null || parsed.pearl != null;
+        const hasShiftOnly = !hasFullCustom && parsed.shift != null;
         const explicitMode = parsed.paintMode && PAINT_TYPES.some(t => t.mode === parsed.paintMode) ? parsed.paintMode : null;
 
         if (explicitMode) {
             currentMode = explicitMode;
-            if (parsed.metal !== null) metalSlider.value = parsed.metal;
-            if (parsed.smooth !== null) smoothSlider.value = parsed.smooth;
-            if (parsed.pearl !== null) pearlSlider.value = parsed.pearl;
-            if (parsed.shift !== null) shiftSlider.value = parsed.shift;
+            if (parsed.metal != null) metalSlider.value = parsed.metal;
+            if (parsed.smooth != null) smoothSlider.value = parsed.smooth;
+            if (parsed.pearl != null) pearlSlider.value = parsed.pearl;
+            if (parsed.shift != null) shiftSlider.value = parsed.shift;
             updateVisibility();
         } else if (hasFullCustom) {
             currentMode = 'custom';
-            if (parsed.metal !== null) metalSlider.value = parsed.metal;
-            if (parsed.smooth !== null) smoothSlider.value = parsed.smooth;
-            if (parsed.pearl !== null) pearlSlider.value = parsed.pearl;
-            if (parsed.shift !== null) shiftSlider.value = parsed.shift;
+            if (parsed.metal != null) metalSlider.value = parsed.metal;
+            if (parsed.smooth != null) smoothSlider.value = parsed.smooth;
+            if (parsed.pearl != null) pearlSlider.value = parsed.pearl;
+            if (parsed.shift != null) shiftSlider.value = parsed.shift;
             updateVisibility();
         } else if (hasShiftOnly) {
             currentMode = 'pearlescent';
             shiftSlider.value = parsed.shift;
             updateVisibility();
-        } else if (parsed.type === 'ssr') {
+        } else {
+            // No paint type given (hex, rgb, hsl, hsv or plain SSR code)
             currentMode = 'solid';
             updateVisibility();
         }
