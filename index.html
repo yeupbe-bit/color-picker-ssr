@@ -227,13 +227,19 @@
         gap: 12px;
         padding: 24px 26px;
     }
-    .ref-list {
+    /* two-column cards for reflections only; templates and history stay lists */
+    #refList {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-auto-rows: max-content;
         grid-auto-flow: row dense;
         align-content: start;
         gap: 8px;
+    }
+    .ref-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         flex: 1;
         min-height: 0;
         overflow-y: auto;
