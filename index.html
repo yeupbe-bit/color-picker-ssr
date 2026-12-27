@@ -2063,6 +2063,16 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 </div>
 
 <script>
+    // Preload every image up front so cards and reflections appear instantly
+    const PRELOADED = [
+        ...['garage', '1989', 'alley', 'driveway', 'underground'].flatMap(n => [n + '.webp', n + '.jpg']),
+        ...['solid', 'matte', 'metallic', 'chrome', 'pearlescent', 'custom', 'carbon'].map(n => n + '.webp')
+    ].map(src => {
+        const img = new Image();
+        img.src = src;
+        return img;
+    });
+
     const canvas = document.getElementById('paintCanvas');
     const ctx = canvas.getContext('2d');
     const W = 600, H = 600;
