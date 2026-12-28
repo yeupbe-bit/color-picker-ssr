@@ -1901,7 +1901,7 @@ document.addEventListener('touchend',end);document.addEventListener('touchcancel
             </div>
             <div class="ref-option" role="button" tabindex="0" data-ref="garage" aria-label="Garage">
                 <div class="ref-preview">
-                    <img src="garage.webp" alt="Garage" onerror="this.style.display='none'">
+                    <picture><source srcset="garage.jxl" type="image/jxl"><img src="garage.webp" alt="Garage" onerror="const j=this.parentNode.querySelector('source');if(j)j.remove();else{if(this.src.includes('-full.webp'))this.src=this.src.replace('-full.webp','.jpg');else this.style.display='none'}"></picture>
                     <video class="ref-video" src="garage.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Garage preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
@@ -1927,7 +1927,7 @@ This is where your story starts.</p>
 
             <div class="ref-option" role="button" tabindex="0" data-ref="1989" aria-label="1989">
                 <div class="ref-preview">
-                    <img src="1989.webp" alt="1989" onerror="this.style.display='none'">
+                    <picture><source srcset="1989.jxl" type="image/jxl"><img src="1989.webp" alt="1989" onerror="const j=this.parentNode.querySelector('source');if(j)j.remove();else{if(this.src.includes('-full.webp'))this.src=this.src.replace('-full.webp','.jpg');else this.style.display='none'}"></picture>
                     <video class="ref-video" src="1989.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play 1989 preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
@@ -1953,7 +1953,7 @@ The place is dusty and grimy, but is perfect for a new start.</p>
 
             <div class="ref-option" role="button" tabindex="0" data-ref="alley" aria-label="Alley">
                 <div class="ref-preview">
-                    <img src="alley.webp" alt="Alley" onerror="this.style.display='none'">
+                    <picture><source srcset="alley.jxl" type="image/jxl"><img src="alley.webp" alt="Alley" onerror="const j=this.parentNode.querySelector('source');if(j)j.remove();else{if(this.src.includes('-full.webp'))this.src=this.src.replace('-full.webp','.jpg');else this.style.display='none'}"></picture>
                     <video class="ref-video" src="alley.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Alley preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
@@ -1979,7 +1979,7 @@ Between the bustling traffic-heavy roads and suffocating buildings, you find com
 
             <div class="ref-option" role="button" tabindex="0" data-ref="driveway" aria-label="Driveway">
                 <div class="ref-preview">
-                    <img src="driveway.webp" alt="Driveway" onerror="this.style.display='none'">
+                    <picture><source srcset="driveway.jxl" type="image/jxl"><img src="driveway.webp" alt="Driveway" onerror="const j=this.parentNode.querySelector('source');if(j)j.remove();else{if(this.src.includes('-full.webp'))this.src=this.src.replace('-full.webp','.jpg');else this.style.display='none'}"></picture>
                     <video class="ref-video" src="driveway.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Driveway preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
@@ -2005,7 +2005,7 @@ Though the vicinity may not be that bad as it is near the famous racetrack.</p>
 
             <div class="ref-option" role="button" tabindex="0" data-ref="underground" aria-label="Underground">
                 <div class="ref-preview">
-                    <img src="underground.webp" alt="Underground" onerror="this.style.display='none'">
+                    <picture><source srcset="underground.jxl" type="image/jxl"><img src="underground.webp" alt="Underground" onerror="const j=this.parentNode.querySelector('source');if(j)j.remove();else{if(this.src.includes('-full.webp'))this.src=this.src.replace('-full.webp','.jpg');else this.style.display='none'}"></picture>
                     <video class="ref-video" src="underground.webm" preload="auto" playsinline></video>
                     <button type="button" class="ref-play" aria-label="Play Underground preview" title="Play">
                         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"></path></svg>
@@ -2071,10 +2071,13 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 <script>
     // Preload every image up front so cards and reflections appear instantly
     const PRELOADED = [
-        ...['garage', '1989', 'alley', 'driveway', 'underground'].flatMap(n => [n + '.webp', n + '.jpg']),
-        ...['solid', 'matte', 'metallic', 'chrome', 'pearlescent', 'custom', 'carbon'].map(n => n + '.webp')
+        ...['garage', '1989', 'alley', 'driveway', 'underground'].map(n => n + '-full.jxl')
     ].map(src => {
         const img = new Image();
+        img.onerror = () => {
+            img.onerror = null;
+            img.src = src.replace('.jxl', '.webp');
+        };
         img.src = src;
         return img;
     });
@@ -2112,15 +2115,19 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
 
     // Preview is <mode>.webp, falls back to <mode>.jpg, then to the CSS artwork
     function paintImgFallback(el) {
-        if (el.src.includes('.webp')) {
-            el.onload = () => el.parentNode.classList.add('baked');
+        // A missing .jxl doesn't fall back by itself, so drop it and let the .webp load
+        const jxl = el.parentNode.querySelector('source');
+        if (jxl) jxl.remove();
+        else if (el.src.includes('.webp')) {
+            el.onload = () => el.closest('.paint-art').classList.add('baked');
             el.src = el.dataset.mode + '.jpg';
-        } else el.remove();
+        } else el.closest('picture').remove();
     }
 
     function paintArtHTML(t) {
         return `<div class="paint-art" data-mode="${t.mode}">` +
-               `<img src="${t.mode}.webp" alt="" data-mode="${t.mode}" onerror="paintImgFallback(this)">` +
+               `<picture><source srcset="${t.mode}.jxl" type="image/jxl">` +
+               `<img src="${t.mode}.webp" alt="" data-mode="${t.mode}" onerror="paintImgFallback(this)"></picture>` +
                `<span class="paint-name">${t.name}</span></div>`;
     }
 
@@ -2722,13 +2729,21 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             draw();
         };
         currentRefImage.onerror = () => {
+            if (currentRefImage.src.includes('-full.jxl')) {
+                currentRefImage.src = type + '-full.webp';
+                return;
+            }
+            if (currentRefImage.src.includes('-full.webp')) {
+                currentRefImage.src = type + '.jpg';
+                return;
+            }
             refLoaded = false;
             fisheyeReady = false;
             fisheyeCtx.clearRect(0, 0, W, H);
             draw();
         };
         
-        currentRefImage.src = type + '.jpg';
+        currentRefImage.src = type + '-full.jxl';
     }
 
     function generateFisheyeCache() {
@@ -2993,9 +3008,11 @@ Despite the fact that it's a dirty place, racers still somehow find a way to get
             // Closed card shows the .webp, open card shows the .jpg
             const img = o.querySelector('.ref-preview img');
             if (img) {
-                const src = o.dataset.ref + (o.classList.contains('expanded') ? '.jpg' : '.webp');
+                const src = o.dataset.ref + (o.classList.contains('expanded') ? '-full.webp' : '.webp');
                 if (img.getAttribute('src') !== src) {
                     img.style.display = '';
+                    const jxl = img.parentNode.querySelector('source');
+                    if (jxl) jxl.srcset = src.replace('.webp', '.jxl');
                     img.src = src;
                 }
             }
